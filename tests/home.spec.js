@@ -396,3 +396,12 @@ test('the feed\'s Network tab gets the layout and hides the same promotions', as
   for (const name of ['organic', 'organic-headline', 'organic-links-premium', 'suggested', 'post-by-acme', 'recommendations']) await expect(el(page, name), name).toBeVisible();
   await expect(page.getByRole('button', { name: "Don't recommend Acme", exact: true })).toBeVisible();
 });
+
+test('the layout still applies when the feed list has a name we do not know', async ({ context }) => {
+  const body = HOME.replace('data-testid="mainFeed"', 'data-testid="renamed"');
+  await context.route('https://www.linkedin.com/feed/network/', (route) => route.fulfill({ contentType: 'text/html', body }));
+  const page = await open(context, HALF, 'https://www.linkedin.com/feed/network/');
+  await expect(left(page)).toBeHidden();
+  await expect(right(page)).toBeHidden();
+  expect(await widthOf(center(page))).toBeGreaterThan(1300);
+});

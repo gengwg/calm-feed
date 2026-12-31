@@ -16,8 +16,10 @@
   const isAdjustable = () => HOME.test(location.pathname) || PROFILE.test(location.pathname);
 
   function findContent() {
-    if (PROFILE.test(location.pathname)) return document.querySelector('#workspace section');
-    return document.querySelector(window.CalmFeedDetector.FEED_SELECTOR) || document.querySelector('.scaffold-layout__main');
+    // The page's main section comes last: it is there whatever the feed list is called.
+    return document.querySelector(window.CalmFeedDetector.FEED_SELECTOR)
+      || document.querySelector('.scaffold-layout__main')
+      || document.querySelector('#workspace section');
   }
 
   function findColumns() {
