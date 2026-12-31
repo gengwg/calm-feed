@@ -13,7 +13,7 @@
   const mode = () => modeFor(window.innerWidth, window.screen.availWidth);
 
   function layoutNow() {
-    if (!window.LiadLayout.isHome()) {
+    if (!window.LiadLayout.isAdjustable()) {
       window.LiadLayout.clear();
       if (ui) ui.remove();
       return;
@@ -84,7 +84,7 @@
   window.addEventListener('keydown', (event) => {
     const side = { BracketLeft: 'left', BracketRight: 'right' }[event.code];
     if (!side || !event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-    if (!settings || !settings.layoutEnabled || !window.LiadLayout.isHome()) return;
+    if (!settings || !settings.layoutEnabled || !window.LiadLayout.isAdjustable()) return;
     if (event.target.closest?.('input:not([type="checkbox"], [type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
     event.preventDefault();
     const name = `${side}Show`;

@@ -6,6 +6,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const HOME = fs.readFileSync(path.join(__dirname, 'fixtures/home.html'), 'utf8');
+const PROFILE = path.join(__dirname, 'fixtures/profile.html');
 const SCREEN = 3240;
 const FULL = 3240;
 const HALF = 1620;
@@ -195,7 +196,7 @@ test.describe('layout', () => {
     });
   }
 
-  for (const other of ['company/example/', 'feed/update/urn:li:activity:1/']) test(`other pages are left alone: ${other}`, async ({ context }) => {
+  for (const other of ['company/example/', 'feed/update/urn:li:activity:1/', 'mynetwork/', 'in/example/details/skills/']) test(`other pages are left alone: ${other}`, async ({ context }) => {
     const page = await open(context, HALF, `https://www.linkedin.com/${other}`);
     await page.waitForTimeout(400);
     await expect(left(page)).toBeVisible();
@@ -306,5 +307,45 @@ test.describe('recommendations', () => {
     const page = await open(context, FULL);
     for (const name of ['Acme', 'Acme Music', 'Globex AI', 'Initech Industries']) await dismiss(page, name).click();
     await expect(el(page, 'recommendations')).toBeHidden();
+  });
+});
+
+test.describe('profile pages', () => {
+  const openProfile = async (context, width) => {
+    await context.route('https://www.linkedin.com/in/**', (route) => route.fulfill({ contentType: 'text/html', path: PROFILE }));
+    return open(context, width, 'https://www.linkedin.com/in/example/');
+  };
+  const main = (page) => page.locator('section[aria-label="Primary content"]');
+
+  test('half width: the side panel is hidden, the profile fills the window, and the tab brings the panel back', async ({ context }) => {
+    const page = await openProfile(context, HALF);
+    await expect(right(page)).toBeHidden();
+    expect(await widthOf(main(page))).toBeGreaterThan(1300);
+    await expect(page.getByRole('button', { name: 'Show left panel' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Show right panel' }).click();
+    await expect(right(page)).toBeVisible();
+    const [m, r] = await Promise.all([main(page), right(page)].map((x) => x.boundingBox()));
+    expect(m.x + m.width).toBeLessThanOrEqual(r.x);
+  });
+
+  test('full width: the panel can be resized and hidden, and the footer stays below', async ({ context }) => {
+    const page = await openProfile(context, FULL);
+    await expect.poll(() => widthOf(main(page))).toBeGreaterThan(1200);
+    const before = await widthOf(right(page));
+    await drag(page, page.locator('.liad-handle[data-side="right"]'), -90);
+    expect(await widthOf(right(page))).toBeGreaterThan(before + 60);
+    await page.keyboard.press('Alt+BracketRight');
+    await expect(right(page)).toBeHidden();
+    const [m, f] = await Promise.all([main(page), el(page, 'footer')].map((x) => x.boundingBox()));
+    expect(f.y).toBeGreaterThanOrEqual(m.y + m.height);
+  });
+
+  test('turning layout off restores the original profile layout', async ({ context }) => {
+    const page = await openProfile(context, HALF);
+    await expect(right(page)).toBeHidden();
+    await openSettings(page);
+    await setting(page, 'layoutEnabled').uncheck();
+    await expect(right(page)).toBeVisible();
+    expect(await widthOf(main(page))).toBe(780);
   });
 });

@@ -17,6 +17,7 @@ What the extension looks for, and where each rule came from. "Live" means seen o
 | Side-panel ad | `iframe[title="Advertisement"]`, `iframe[componentkey$="_ad"]` or `[data-sponsored-tracking-url]` in a side panel | EasyList; one side ad hidden live | `side-ad` |
 | Recommendation | List item inside a list item that is not a post, with a `Follow <name>` button | Live | `rec-*` |
 | Columns | Nearest ancestor of the feed that has an `aside` beside it | Live | layout tests |
+| Profile columns | First `#workspace section`, then the same `aside` search as the feed | LinkedIn Tidy; page seen live, rule not | profile tests |
 | Page width | Wrapper of the columns with a `max-width`, or alone and narrower than its parent | Live | layout tests |
 
 ## Credits
