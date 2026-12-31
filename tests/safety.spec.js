@@ -29,6 +29,14 @@ test('manifest keeps the minimal permission surface', () => {
   expect(manifest.browser_specific_settings.gecko.data_collection_permissions.required).toEqual(['none']);
 });
 
+test('every icon in the manifest exists at its stated size', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.json'), 'utf8'));
+  for (const [size, file] of Object.entries({ ...manifest.icons, ...manifest.action.default_icon })) {
+    const png = fs.readFileSync(path.join(ROOT, file));
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([Number(size), Number(size)]);
+  }
+});
+
 test('packaged files contain no network APIs, remote code, or external resources', () => {
   const forbidden = [
     /\bfetch\s*\(/,

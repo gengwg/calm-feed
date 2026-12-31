@@ -7,6 +7,7 @@ const path = require('node:path');
 const ROOT = path.resolve(__dirname, '..');
 const HOME = fs.readFileSync(path.join(__dirname, 'fixtures/home.html'), 'utf8');
 const PROFILE = path.join(__dirname, 'fixtures/profile.html');
+const NETWORK = path.join(__dirname, 'fixtures/network.html');
 const SCREEN = 3240;
 const FULL = 3240;
 const HALF = 1620;
@@ -290,6 +291,16 @@ test.describe('recommendations', () => {
     await expect(el(page, 'rec-initech')).toBeVisible();
   });
 
+  test('only one recommendation box shows at a time, and the next appears once the first is empty', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect(el(page, 'recommendations')).toBeVisible();
+    await expect(el(page, 'second-recommendations')).toBeHidden();
+    for (const name of ['Acme', 'Acme Music', 'Globex AI', 'Initech Industries']) await dismiss(page, name).click();
+    await expect(el(page, 'recommendations')).toBeHidden();
+    await expect(el(page, 'second-recommendations')).toBeVisible();
+    await expect(dismiss(page, 'Umbrella')).toBeVisible();
+  });
+
   test('the box stays while it still shows someone you followed', async ({ context }) => {
     const page = await open(context, FULL);
     await expect(dismiss(page, 'Acme')).toBeVisible();
@@ -348,4 +359,40 @@ test.describe('profile pages', () => {
     await expect(right(page)).toBeVisible();
     expect(await widthOf(main(page))).toBe(780);
   });
+});
+
+test('the puzzle promotion on My Network is hidden whole, and nothing around it', async ({ context }) => {
+  await context.route('https://www.linkedin.com/mynetwork/**', (route) => route.fulfill({ contentType: 'text/html', path: NETWORK }));
+  const page = await open(context, HALF, 'https://www.linkedin.com/mynetwork/grow/');
+  await expect(el(page, 'puzzle-promo')).toBeHidden();
+  for (const name of ['manage', 'invitations', 'people', 'post']) await expect(el(page, name), name).toBeVisible();
+});
+
+test('the puzzle promotion does not take the page with it while the page is still loading', async ({ context }) => {
+  await context.route('https://www.linkedin.com/mynetwork/**', (route) => route.fulfill({ contentType: 'text/html', path: NETWORK }));
+  const page = await open(context, HALF, 'https://www.linkedin.com/mynetwork/grow/');
+  await expect(el(page, 'puzzle-promo')).toBeHidden();
+  await page.evaluate(() => {
+    const list = document.querySelector('[data-case="people"]').parentElement;
+    for (const name of ['invitations', 'people', 'post']) document.querySelector(`[data-case="${name}"]`).remove();
+    window.addCard = () => list.insertAdjacentHTML('beforeend', '<div data-case="late"><p>Kim Sample</p><button>Connect</button></div>');
+  });
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.addCard());
+  await expect(el(page, 'late')).toBeVisible();
+  await expect(el(page, 'puzzle-promo')).toBeHidden();
+});
+
+test('the feed\'s Network tab gets the layout and hides the same promotions', async ({ context }) => {
+  // That tab names its list differently, and its posts are not assumed to share the main feed's keys.
+  const body = HOME.replace('data-testid="mainFeed"', 'data-testid="NetworkFeedListCollection"').replaceAll('update-card-focus', 'network-post');
+  await context.route('https://www.linkedin.com/feed/network/', (route) => route.fulfill({ contentType: 'text/html', body }));
+  const page = await open(context, HALF, 'https://www.linkedin.com/feed/network/');
+  await expect(left(page)).toBeHidden();
+  await expect(right(page)).toBeHidden();
+  expect(await widthOf(center(page))).toBeGreaterThan(1300);
+  await expect(page.getByRole('button', { name: 'Show left panel' })).toBeVisible();
+  for (const name of ['promoted-by', 'promoted-with', 'house-ad', 'second-recommendations']) await expect(el(page, name), name).toBeHidden();
+  for (const name of ['organic', 'organic-headline', 'organic-links-premium', 'suggested', 'post-by-acme', 'recommendations']) await expect(el(page, name), name).toBeVisible();
+  await expect(page.getByRole('button', { name: "Don't recommend Acme", exact: true })).toBeVisible();
 });

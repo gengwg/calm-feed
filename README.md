@@ -1,3 +1,5 @@
+<img src="app/icon.svg" width="96" alt="Calm Feed logo: a wavy line settling into a flat one">
+
 # Calm Feed
 
 Makes the LinkedIn home feed and profile pages adjustable, and hides promotions. It is a small browser extension, plus a Linux launcher that opens LinkedIn in its own window.
@@ -20,8 +22,8 @@ Taken on a [made-up page](docs/demo.html) with the real extension. Every name an
 - **Panels:** drag the edge of the left or right panel to resize it. Double-click the edge, or press Alt+[ or Alt+], to hide it. A tab at the window edge brings it back.
 - **Feed width:** the feed uses the space the panels leave, up to a limit you set.
 - **Window size:** windows up to 70% of the screen width keep their own layout, separate from wider ones.
-- **Promotions:** hides promoted posts, Premium and Campaign Manager upsells, and side-panel ads. "Suggested" posts have a switch that is off by default.
-- **Recommendations:** adds an × to each "Recommended for you" entry that hides that company or person there for good. The list is in the settings: `"Acme"` in quotes matches only that name, and `Acme` without quotes also covers Acme Music.
+- **Promotions:** hides promoted posts, side-panel ads, and LinkedIn's promotions for its own Premium, Campaign Manager and puzzles. "Suggested" posts have a switch that is off by default.
+- **Recommendations:** adds an × to each "Recommended for you" entry that hides that company or person there for good. The list is in the settings: `"Acme"` in quotes matches only that name, and `Acme` without quotes also covers Acme Music. Only one of these boxes shows at a time.
 
 The gear at the bottom left of the page has all the settings. If the extension cannot find LinkedIn's columns, LinkedIn's own layout stays.
 

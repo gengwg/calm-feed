@@ -3,6 +3,6 @@ Type=Application
 Name=Calm Feed
 Comment=LinkedIn with adjustable panels and fewer promotions
 Exec="@HOME@/.local/bin/calm-feed"
-Icon=calm-feed
+Icon=@HOME@/.local/share/icons/hicolor/scalable/apps/calm-feed.svg
 Categories=Network;
 StartupWMClass=calm-feed

@@ -17,7 +17,7 @@
 
   function findContent() {
     if (PROFILE.test(location.pathname)) return document.querySelector('#workspace section');
-    return document.querySelector('[data-testid="mainFeed"]') || document.querySelector('.scaffold-layout__main');
+    return document.querySelector(window.CalmFeedDetector.FEED_SELECTOR) || document.querySelector('.scaffold-layout__main');
   }
 
   function findColumns() {

@@ -7,7 +7,7 @@
 
   const SWITCHES = [
     ['enabled', 'Hide promoted posts'],
-    ['hideUpsells', 'Hide Premium upsells'],
+    ['hideUpsells', 'Hide LinkedIn\'s own promotions'],
     ['hideSideAds', 'Hide side-panel ads'],
     ['hideSuggested', 'Hide "Suggested" posts'],
     ['layoutEnabled', 'Adjust the page layout'],
