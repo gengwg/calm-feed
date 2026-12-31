@@ -10,6 +10,10 @@
   // A button has no link to check and can hold a message preview, so match its whole text.
   const PREMIUM_BUTTON = /^(Try|Retry|Activate|Reactivate|Redeem|Get|Unlock|Upgrade to) Premium(:| for)? ?[$€£\d]*%?( Off)?$/i;
   const ADS_TOOL = /^Try Campaign Manager$/;
+  // LinkedIn advertises its own games, for example on My Network.
+  const { FEED_SELECTOR } = window.CalmFeedDetector;
+  const PUZZLE_SEEDS = `#workspace p:not(${FEED_SELECTOR} *, [data-testid="expandable-text-box"] *)`;
+  const PUZZLE_TEXT = /^[\w ]{2,20} is LinkedIn[’']s daily [\w ]{0,20}(puzzle|game)\.?$/;
   const AD_SEEDS = 'aside iframe[title="advertisement" i], aside iframe[componentkey$="_ad"], aside [data-sponsored-tracking-url]';
   const AD_TEXT = /^(Ad|Ad Options|Advertisement|Promoted|Sponsored|\s|[•·])+$/i;
   const BOUNDARY = 'aside, header, nav, ul, ol, main, section, body';
@@ -43,11 +47,26 @@
     }
   }
 
+  // The card is the largest box around the line that has only the promotion's
+  // own button and little other text.
+  function puzzleCardOf(seed) {
+    let card = null;
+    for (let node = seed.parentElement; node && !node.matches(BOUNDARY); node = node.parentElement) {
+      if (node.querySelectorAll('a, button, input').length > 1 || textOf(node).length > 160) break;
+      if (node.querySelector('a, button')) card = node;
+    }
+    return card;
+  }
+
   function scan({ upsells, sideAds }) {
     const found = new Map();
     if (upsells) {
       for (const el of document.querySelectorAll(UPSELL_SEEDS)) {
-        if (!el.closest('[data-testid="mainFeed"]') && isUpsell(el)) found.set(cardOf(el, null), 'panel-upsell');
+        if (!el.closest(FEED_SELECTOR) && isUpsell(el)) found.set(cardOf(el, null), 'panel-upsell');
+      }
+      for (const el of document.querySelectorAll(PUZZLE_SEEDS)) {
+        const card = PUZZLE_TEXT.test(textOf(el)) && puzzleCardOf(el);
+        if (card) found.set(card, 'panel-upsell');
       }
     }
     if (sideAds) {

@@ -4,7 +4,8 @@ What the extension looks for, and where each rule came from. "Live" means seen o
 
 | Target | Rule | Source | Fixture case |
 |---|---|---|---|
-| Feed | `[data-testid="mainFeed"]` | Live | all |
+| Feed, For you tab | `[data-testid="mainFeed"]` | Live | all |
+| Feed, Network tab | `[data-testid="NetworkFeedListCollection"]`; every top-level list item in it is a post | LinkedIn Tidy; tab seen live, markup not inspected | Network tab test |
 | Post, current layout | `[role="listitem"][componentkey^="update-card-focus"]` | Live | `new-promoted` |
 | Post, old layout | `.feed-shared-update-v2` | EasyList; not seen live | `old-promoted` |
 | Promoted post, label | Exact `Promoted` or `Sponsored`, `Promoted by X` or `Promoted · with X`, visible, in the post header | Live, except `Sponsored` and `Promoted by X` | `new-promoted`, `promoted-by`, `promoted-with` |
@@ -14,10 +15,11 @@ What the extension looks for, and where each rule came from. "Live" means seen o
 | LinkedIn's own ad in the feed | `a[href*="src=li-ghom"]` or `img[src*="/galapagos-"]`, and none of a post's parts | LinkedIn Tidy; not seen live | `house-ad`, `organic-links-premium` |
 | Premium upsell | In a side panel or the top bar: a link to `/premium` whose text starts with a verb such as "Try" and names Premium, or a button that says only that | PeaceBeStill; not seen live | `nav-upsell`, `left-upsell`, `button-upsell`, `message-preview` |
 | Campaign Manager upsell | Exact `Try Campaign Manager` | Live | `campaign-upsell` |
+| Puzzle promotion | Outside the feed and posts, a line such as `Zip is LinkedIn's daily logic puzzle`, up to the box holding its one button | Seen live on My Network; markup not inspected | `puzzle-promo` |
 | Side-panel ad | `iframe[title="Advertisement"]`, `iframe[componentkey$="_ad"]` or `[data-sponsored-tracking-url]` in a side panel | EasyList; one side ad hidden live | `side-ad` |
-| Recommendation | List item inside a list item that is not a post, with a `Follow <name>` button | Live | `rec-*` |
+| Recommendation | List item inside a list item that is not a post, with a `Follow <name>` button. Only the first box with entries left is shown | Live | `rec-*`, `second-recommendations` |
 | Columns | Nearest ancestor of the feed that has an `aside` beside it | Live | layout tests |
-| Profile columns | First `#workspace section`, then the same `aside` search as the feed | LinkedIn Tidy; page seen live, rule not | profile tests |
+| Columns without a known feed list, such as profile pages | First `#workspace section`, then the same `aside` search as the feed | LinkedIn Tidy; works live on a profile page | profile tests, renamed list test |
 | Page width | Wrapper of the columns with a `max-width`, or alone and narrower than its parent | Live | layout tests |
 
 ## Credits

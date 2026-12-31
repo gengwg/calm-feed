@@ -28,7 +28,7 @@
   function scanNow() {
     if (!settings) return;
     const kinds = { paid: settings.enabled, upsells: settings.hideUpsells, suggested: settings.hideSuggested };
-    for (const root of document.querySelectorAll('[data-testid="mainFeed"]')) {
+    for (const root of document.querySelectorAll(window.CalmFeedDetector.FEED_SELECTOR)) {
       window.CalmFeedDetector.scan(root, kinds);
     }
     window.LiadPromos.scan({ upsells: settings.hideUpsells, sideAds: settings.hideSideAds });

@@ -2,7 +2,13 @@
 (function () {
   'use strict';
 
-  const CARD_SELECTOR = '[role="listitem"][componentkey^="update-card-focus"], .feed-shared-update-v2';
+  // The feed's "For you" and "Network" tabs name their list differently.
+  const FEED_SELECTOR = ':is([data-testid="mainFeed"], [data-testid="NetworkFeedListCollection"])';
+  const CARD_SELECTOR = [
+    '[role="listitem"][componentkey^="update-card-focus"]',
+    '[data-testid="NetworkFeedListCollection"] [role="listitem"]:not([role="listitem"] *)',
+    '.feed-shared-update-v2',
+  ].join(', ');
   const MARKER_SELECTOR = '[componentkey*="urn:li:sponsoredContentV2"]';
   const BODY_SELECTOR = '[data-testid="expandable-text-box"]';
   const OLD_LABEL_SELECTORS = [
@@ -168,6 +174,7 @@
   }
 
   window.CalmFeedDetector = {
+    FEED_SELECTOR,
     CARD_SELECTOR,
     MARKER_SELECTOR,
     BODY_SELECTOR,

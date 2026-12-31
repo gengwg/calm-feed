@@ -40,11 +40,11 @@
 
   function scan(names, onDismiss) {
     const isMuted = matcher(names);
-    const { isPost } = window.CalmFeedDetector;
+    const { isPost, FEED_SELECTOR } = window.CalmFeedDetector;
     const boxes = new Set();
     const hidden = new Set();
 
-    for (const follow of document.querySelectorAll(`[data-testid="mainFeed"] [role="listitem"] [role="listitem"] ${FOLLOW}`)) {
+    for (const follow of document.querySelectorAll(`${FEED_SELECTOR} [role="listitem"] [role="listitem"] ${FOLLOW}`)) {
       const row = follow.closest('[role="listitem"]');
       const box = row.parentElement.closest('[role="listitem"]');
       if (isPost(box)) continue;
@@ -53,9 +53,14 @@
       else addDismiss(row, name, onDismiss);
       boxes.add(box);
     }
-    // Every entry counts, including ones already followed.
+    // Show one box at a time. LinkedIn can send several, often with the same
+    // entries, and hiding an ad between two of them would leave them stacked.
+    let shown = false;
     for (const box of boxes) {
-      if ([...box.querySelectorAll('[role="listitem"]')].every((row) => hidden.has(row))) hidden.add(box);
+      // Every entry counts, including ones already followed.
+      const empty = [...box.querySelectorAll('[role="listitem"]')].every((row) => hidden.has(row));
+      if (empty || shown) hidden.add(box);
+      else shown = true;
     }
 
     for (const el of document.querySelectorAll(`[data-liad-rule="${RULE}"]`)) {
