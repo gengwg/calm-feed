@@ -1,4 +1,5 @@
-// Finds LinkedIn's three home-page columns and lays them out from our settings.
+// Finds the columns of LinkedIn's home feed and profile pages and lays them out
+// from our settings.
 // If the columns cannot be found, every mark is removed and LinkedIn's own
 // layout stands.
 (function () {
@@ -10,11 +11,18 @@
   const HOME = /^\/(feed\/?([a-z-]+\/?)?)?$/;
   const MARKS = ['data-liad-row', 'data-liad-center', 'data-liad-panel', 'data-liad-off', 'data-liad-wide'];
 
-  const isHome = () => HOME.test(location.pathname);
+  const PROFILE = /^\/in\/[^/]+\/?$/;
+
+  const isAdjustable = () => HOME.test(location.pathname) || PROFILE.test(location.pathname);
+
+  function findContent() {
+    if (PROFILE.test(location.pathname)) return document.querySelector('#workspace section');
+    return document.querySelector('[data-testid="mainFeed"]') || document.querySelector('.scaffold-layout__main');
+  }
 
   function findColumns() {
-    if (!isHome()) return null;
-    let center = document.querySelector('[data-testid="mainFeed"]') || document.querySelector('.scaffold-layout__main');
+    if (!isAdjustable()) return null;
+    let center = findContent();
     for (; center && center.parentElement; center = center.parentElement) {
       const row = center.parentElement;
       const panels = [...row.children].filter((el) => el !== center && el.matches(PANELS));
@@ -79,5 +87,5 @@
     return { left, right, offered, shown, gap: GAP };
   }
 
-  window.LiadLayout = { apply, clear, isHome };
+  window.LiadLayout = { apply, clear, isAdjustable };
 })();

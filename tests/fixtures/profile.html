@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn profile fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: sans-serif; }
+    .x1 { width: min(1128px, 100%); margin: 0 auto; }
+    .x2 { display: grid; grid-template-columns: minmax(0, 780px) 324px; gap: 24px; }
+    .card { border: 1px solid #ccc; margin-bottom: 8px; padding: 8px; min-height: 80px; }
+  </style>
+</head>
+<body>
+<main id="workspace">
+  <div class="x1"><div class="x2">
+    <section aria-label="Primary content">
+      <section class="card" data-case="intro"><h1>Sam Example</h1></section>
+      <section class="card" data-case="about"><h2>About</h2></section>
+    </section>
+    <aside aria-label="Aside">
+      <div class="card" data-case="people"><h2>People you may know</h2></div>
+    </aside>
+    <footer data-case="footer">Footer</footer>
+  </div></div>
+</main>
+</body>
+</html>
