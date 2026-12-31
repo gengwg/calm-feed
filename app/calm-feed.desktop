@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Calm Feed
+Comment=LinkedIn with adjustable panels and fewer promotions
+Exec="@HOME@/.local/bin/calm-feed"
+Icon=calm-feed
+Categories=Network;
+StartupWMClass=calm-feed

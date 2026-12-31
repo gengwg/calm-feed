@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "Calm Feed",
+  "version": "0.2.0",
+  "description": "Adjustable columns and fewer promotions on the LinkedIn home feed. Unofficial. Runs locally and sends no data.",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://www.linkedin.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.linkedin.com/*"
+      ],
+      "css": [
+        "src/block.css",
+        "src/layout.css",
+        "src/ui.css"
+      ],
+      "js": [
+        "src/settings.js",
+        "src/detector.js",
+        "src/promos.js",
+        "src/recs.js",
+        "src/layout.js",
+        "src/panel.js",
+        "src/ui.js",
+        "src/content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Calm Feed"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "calm-feed@gengwg",
+      "strict_min_version": "142.0",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

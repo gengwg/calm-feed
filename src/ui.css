@@ -1,0 +1,146 @@
+#liad-ui {
+  all: initial;
+  color-scheme: light dark;
+}
+
+#liad-ui .liad-handle {
+  position: fixed;
+  top: 60px;
+  bottom: 0;
+  width: 12px;
+  transform: translateX(-50%);
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 50;
+}
+
+#liad-ui .liad-handle::after {
+  content: "";
+  position: absolute;
+  inset: 0 5px;
+  border-radius: 1px;
+  background: #0a66c2;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+#liad-ui .liad-handle:hover::after,
+#liad-ui .liad-handle:active::after {
+  opacity: 0.6;
+}
+
+#liad-ui button {
+  font: 16px/1 system-ui, sans-serif;
+  color: CanvasText;
+  background: Canvas;
+  border: 1px solid GrayText;
+  opacity: 0.55;
+  cursor: pointer;
+  z-index: 50;
+}
+
+#liad-ui button:hover,
+#liad-ui button:focus-visible {
+  opacity: 1;
+}
+
+#liad-ui .liad-tab {
+  position: fixed;
+  top: 50%;
+  width: 16px;
+  height: 56px;
+  padding: 0;
+}
+
+#liad-ui .liad-tab[data-side="left"] {
+  left: 0;
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+#liad-ui .liad-tab[data-side="right"] {
+  right: 0;
+  border-right: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+#liad-ui .liad-gear {
+  position: fixed;
+  left: 20px;
+  bottom: 12px;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 50%;
+}
+
+#liad-ui .liad-settings {
+  position: fixed;
+  left: 20px;
+  bottom: 52px;
+  width: 250px;
+  padding: 12px;
+  border: 1px solid GrayText;
+  border-radius: 8px;
+  color: CanvasText;
+  background: Canvas;
+  font: 14px/1.4 system-ui, sans-serif;
+  z-index: 51;
+}
+
+#liad-ui .liad-settings[hidden] {
+  display: none;
+}
+
+.liad-field {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 6px 0;
+  cursor: pointer;
+}
+
+.liad-field.liad-textarea,
+.liad-field.liad-range {
+  flex-direction: column-reverse;
+  align-items: stretch;
+  gap: 2px;
+}
+
+.liad-textarea textarea {
+  font: inherit;
+  resize: vertical;
+}
+
+[role="listitem"]:has(> .liad-dismiss) {
+  position: relative;
+  padding-right: 30px !important;
+}
+
+.liad-dismiss {
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: 18px/1 system-ui, sans-serif;
+  opacity: 0.6;
+  cursor: pointer;
+}
+
+.liad-dismiss:hover,
+.liad-dismiss:focus-visible {
+  background: rgb(128 128 128 / 0.25);
+  opacity: 1;
+}
+
+.liad-heading {
+  margin: 12px 0 4px;
+  font-weight: 600;
+}

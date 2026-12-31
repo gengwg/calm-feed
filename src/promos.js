@@ -1,0 +1,68 @@
+// Promotions outside the feed list: Premium upsells and adverts in the side
+// panels and top bar. Feed posts belong to detector.js.
+// The Premium wording is adapted from PeaceBeStill (MIT); see THIRD_PARTY_NOTICES.md.
+(function () {
+  'use strict';
+
+  const UPSELL_SEEDS = ['aside', 'header', 'nav'].flatMap((area) => [`${area} a`, `${area} button`]).join(',');
+  // The verb separates an advert ("Try Premium for $0") from a badge or a member's own Premium link.
+  const PREMIUM = /^(Try|Retry|Activate|Reactivate|Redeem|Get|Unlock|Upgrade to)\b.*\bPremium\b/;
+  // A button has no link to check and can hold a message preview, so match its whole text.
+  const PREMIUM_BUTTON = /^(Try|Retry|Activate|Reactivate|Redeem|Get|Unlock|Upgrade to) Premium(:| for)? ?[$€£\d]*%?( Off)?$/i;
+  const ADS_TOOL = /^Try Campaign Manager$/;
+  const AD_SEEDS = 'aside iframe[title="advertisement" i], aside iframe[componentkey$="_ad"], aside [data-sponsored-tracking-url]';
+  const AD_TEXT = /^(Ad|Ad Options|Advertisement|Promoted|Sponsored|\s|[•·])+$/i;
+  const BOUNDARY = 'aside, header, nav, ul, ol, main, section, body';
+  const CONTENT = 'a, button, input, img, iframe, video';
+
+  const textOf = (el) => el.textContent.replace(/\s+/g, ' ').trim();
+
+  function isUpsell(el) {
+    if (el.matches('button')) return ADS_TOOL.test(textOf(el)) || PREMIUM_BUTTON.test(textOf(el));
+    // A news headline can start with "Get ... Premium", so the link must also lead to Premium.
+    const premium = el.matches('[href*="/premium"]');
+    return [el, ...el.querySelectorAll('p, span, div')].map(textOf)
+      .some((text) => ADS_TOOL.test(text) || (premium && PREMIUM.test(text)));
+  }
+
+  function isQuiet(el, allowed) {
+    const text = textOf(el) || el.getAttribute('aria-label') || '';
+    if (text) return Boolean(allowed) && allowed.test(text);
+    return !el.matches(CONTENT) && !el.querySelector(CONTENT);
+  }
+
+  // Grow to the surrounding card, but stop before taking anything that is not
+  // part of the promotion.
+  function cardOf(seed, allowed) {
+    let node = seed;
+    for (;;) {
+      const parent = node.parentElement;
+      if (!parent || parent.matches(BOUNDARY)) return node;
+      if (![...parent.children].every((child) => child === node || isQuiet(child, allowed))) return node;
+      node = parent;
+    }
+  }
+
+  function scan({ upsells, sideAds }) {
+    const found = new Map();
+    if (upsells) {
+      for (const el of document.querySelectorAll(UPSELL_SEEDS)) {
+        if (!el.closest('[data-testid="mainFeed"]') && isUpsell(el)) found.set(cardOf(el, null), 'panel-upsell');
+      }
+    }
+    if (sideAds) {
+      for (const el of document.querySelectorAll(AD_SEEDS)) found.set(cardOf(el, AD_TEXT), 'panel-ad');
+    }
+    for (const el of document.querySelectorAll('[data-liad-rule^="panel-"]')) {
+      if (found.has(el)) continue;
+      el.removeAttribute('data-liad-hidden');
+      el.removeAttribute('data-liad-rule');
+    }
+    for (const [el, rule] of found) {
+      el.setAttribute('data-liad-hidden', 'true');
+      el.setAttribute('data-liad-rule', rule);
+    }
+  }
+
+  window.LiadPromos = { scan };
+})();

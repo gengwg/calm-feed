@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn home fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: sans-serif; }
+    header { height: 52px; }
+    .x0 { max-width: 1400px; margin: 0 auto; }
+    .x1 { width: min(1128px, 100%); margin: 0 auto; }
+    .x2 { display: grid; grid-template-columns: 225px minmax(0, 555px) 300px; gap: 24px; }
+    .card { border: 1px solid #ccc; margin-bottom: 8px; padding: 8px; min-height: 80px; }
+    @media (max-width: 700px) { .x2 { display: block; } .x2 > aside[aria-label="Aside"] { display: none; } }
+  </style>
+</head>
+<body>
+<header>
+  <ul data-testid="primary-nav">
+    <li data-case="nav-home"><button aria-label="Home">Home</button></li>
+    <li data-case="nav-business"><button aria-label="For Business">For Business</button></li>
+  </ul>
+  <a href="/premium/products/" data-case="nav-upsell"><span>Try Premium for $0</span></a>
+</header>
+<main id="workspace">
+  <div class="x0"><div class="x1"><div class="x2" data-case="row">
+    <aside aria-label="Sidebar">
+      <div class="card" data-case="profile-card"><a href="/in/me/"><p>Sam Example</p></a></div>
+      <div class="card" data-case="left-upsell"><a href="/premium/"><p>Access exclusive tools</p><p>Try Premium for $0</p></a></div>
+      <div class="card" data-case="campaign-upsell"><a href="/campaignmanager/"><span>Try Campaign Manager</span></a></div>
+      <div class="card" data-case="saved-items"><a href="/my-items/">Saved items</a></div>
+    </aside>
+    <section aria-label="Primary content"><div>
+      <div class="card" data-case="composer"><button>Start a post</button><input aria-label="search"></div>
+      <div data-testid="mainFeed">
+        <div class="card" role="listitem" componentkey="update-card-focus-1" data-case="organic">
+          <p componentkey="a1"><span>Organic Person</span></p>
+          <div data-testid="expandable-text-box">Why I decided to Try Premium for $0</div>
+          <button><svg id="overflow-web-ios-small"></svg></button>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-1b" data-case="organic-headline">
+          <p componentkey="g1"><span>Organic Person</span></p>
+          <p componentkey="g2"><span>Promoted by merit, twice</span></p>
+          <div data-testid="expandable-text-box">Body</div>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-2" data-case="promoted-by">
+          <p componentkey="b1"><span>Another Person</span></p>
+          <p componentkey="b2"><span>Promoted by Example Corp</span></p>
+          <div data-testid="expandable-text-box">Body</div>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-2b" data-case="promoted-with">
+          <p componentkey="e1"><span>Promoted · with Example Partner</span></p>
+          <p componentkey="e2"><span>Another Company</span></p>
+          <div data-testid="expandable-text-box">Body</div>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-3" data-case="suggested">
+          <p componentkey="c1"><span>Suggested</span></p>
+          <p componentkey="c2"><span>Some Company</span></p>
+          <div data-testid="expandable-text-box">Body</div>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-6" data-case="recommendations">
+          <p>Recommended for you</p>
+          <div role="list">
+            <div role="listitem" componentkey="auto-component-0" data-case="rec-acme"><a href="/company/acme/"><p>Acme</p></a><button aria-label="Follow Acme">Follow</button></div>
+            <div role="listitem" componentkey="auto-component-9" data-case="rec-acme-music"><a href="/company/acme-music/"><p>Acme Music</p></a><button aria-label="Follow Acme Music">Follow</button></div>
+            <div role="listitem" componentkey="auto-component-1" data-case="rec-globex"><a href="/company/globex/"><p>Globex AI</p></a><button aria-label="Follow Globex AI">Follow</button></div>
+            <div role="listitem" componentkey="auto-component-2" data-case="rec-initech"><a href="/company/initech/"><p>Initech Industries</p></a><button aria-label="Follow Initech Industries">Follow</button></div>
+          </div>
+          <a href="/mynetwork/">Show more</a>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-7" data-case="post-by-acme">
+          <p componentkey="f1"><span>Acme</span></p><button aria-label="Follow Acme">Follow</button>
+          <div data-testid="expandable-text-box">A post</div>
+          <button><svg id="overflow-web-ios-small"></svg></button>
+        </div>
+        <div class="card" role="listitem" componentkey="house-4" data-case="house-ad">
+          <a href="/premium/products/?src=li-ghom-abc"><p>Land your next role</p></a>
+        </div>
+        <div class="card" role="listitem" componentkey="update-card-focus-5" data-case="organic-links-premium">
+          <p componentkey="d1"><span>Organic Person</span></p>
+          <div data-testid="expandable-text-box"><a href="/premium/?src=li-ghom-abc">a link in a post</a></div>
+          <button><svg id="overflow-web-ios-small"></svg></button>
+        </div>
+      </div>
+    </div></section>
+    <aside aria-label="Aside">
+      <div class="card" data-case="news"><h2>LinkedIn News</h2><p>Top stories</p></div>
+      <div class="card" data-case="message-preview"><button><p>Sam Example</p><p>Get the Premium plan docs to me?</p></button></div>
+      <div class="card" data-case="button-upsell"><button>Reactivate Premium: 50% Off</button></div>
+      <div class="card" data-case="side-ad"><div><button>Ad Options</button><iframe title="Advertisement" srcdoc="ad"></iframe></div></div>
+      <footer data-case="site-footer"><a href="https://about.linkedin.com">About</a></footer>
+    </aside>
+  </div></div></div>
+</main>
+</body>
+</html>

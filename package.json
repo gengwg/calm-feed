@@ -1,0 +1,14 @@
+{
+  "name": "calm-feed",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Browser extension and Linux app window that make the LinkedIn home feed adjustable and hide promotions.",
+  "license": "MIT",
+  "packageManager": "pnpm@11.25.0",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

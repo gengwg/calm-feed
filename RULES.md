@@ -1,0 +1,30 @@
+# Rules
+
+What the extension looks for, and where each rule came from. "Live" means seen on a signed-in English feed on 2026-12-31. When you change a rule, change its fixture case and its row here too.
+
+| Target | Rule | Source | Fixture case |
+|---|---|---|---|
+| Feed | `[data-testid="mainFeed"]` | Live | all |
+| Post, current layout | `[role="listitem"][componentkey^="update-card-focus"]` | Live | `new-promoted` |
+| Post, old layout | `.feed-shared-update-v2` | EasyList; not seen live | `old-promoted` |
+| Promoted post, label | Exact `Promoted` or `Sponsored`, `Promoted by X` or `Promoted · with X`, visible, in the post header | Live, except `Sponsored` and `Promoted by X` | `new-promoted`, `promoted-by`, `promoted-with` |
+| Promoted post, marker | `[componentkey*="urn:li:sponsoredContentV2"]` | EasyList; not seen live | `marker-only`, `marker-other-language` |
+| Post body, where labels are ignored | `[data-testid="expandable-text-box"]` | Live | `organic-body-exact` |
+| Suggested post | Exact header label `Suggested` | Sifter; not seen live | `suggested` |
+| LinkedIn's own ad in the feed | `a[href*="src=li-ghom"]` or `img[src*="/galapagos-"]`, and none of a post's parts | LinkedIn Tidy; not seen live | `house-ad`, `organic-links-premium` |
+| Premium upsell | In a side panel or the top bar: a link to `/premium` whose text starts with a verb such as "Try" and names Premium, or a button that says only that | PeaceBeStill; not seen live | `nav-upsell`, `left-upsell`, `button-upsell`, `message-preview` |
+| Campaign Manager upsell | Exact `Try Campaign Manager` | Live | `campaign-upsell` |
+| Side-panel ad | `iframe[title="Advertisement"]`, `iframe[componentkey$="_ad"]` or `[data-sponsored-tracking-url]` in a side panel | EasyList; one side ad hidden live | `side-ad` |
+| Recommendation | List item inside a list item that is not a post, with a `Follow <name>` button | Live | `rec-*` |
+| Columns | Nearest ancestor of the feed that has an `aside` beside it | Live | layout tests |
+| Page width | Wrapper of the columns with a `max-width`, or alone and narrower than its parent | Live | layout tests |
+
+## Credits
+
+The selectors above come from, or were checked against, these projects. Parts of `detector.js` (Sifter), `recs.js` (LinkedIn Tidy) and `promos.js` (PeaceBeStill) are adapted from their code: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+- [EasyList](https://easylist.to/), GPL-3.0 or CC BY-SA 3.0
+- [Sifter](https://github.com/danieljpuusitalo/sifter), MIT
+- [LinkedIn Tidy](https://github.com/kopenkinda/linkedin-tidy), MIT
+- [PeaceBeStill](https://github.com/nascosto/PeaceBeStill), MIT
+- [Better LinkedIn](https://github.com/fx-biocoder/better-linkedin), GPL-3.0

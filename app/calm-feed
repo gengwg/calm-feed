@@ -1,0 +1,12 @@
+#!/bin/sh
+# LinkedIn in its own Chromium window, with its own profile and the feed extension.
+# The Chromium snap cannot read hidden folders in $HOME, so both live in its data folder.
+# X11 mode because a password copied from a password manager would not paste in Wayland mode.
+data="$HOME/snap/chromium/common/calm-feed"
+exec /snap/bin/chromium \
+  --user-data-dir="$data/profile" \
+  --load-extension="$data/extension" \
+  --no-first-run --no-default-browser-check \
+  --ozone-platform=x11 --class=calm-feed \
+  "$@" \
+  --app=https://www.linkedin.com/feed/

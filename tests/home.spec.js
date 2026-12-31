@@ -1,0 +1,310 @@
+// Runs the real unpacked extension against a synthetic LinkedIn home page.
+const { test: base, expect, chromium } = require('@playwright/test');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+const ROOT = path.resolve(__dirname, '..');
+const HOME = fs.readFileSync(path.join(__dirname, 'fixtures/home.html'), 'utf8');
+const SCREEN = 3240;
+const FULL = 3240;
+const HALF = 1620;
+
+const test = base.extend({
+  context: async ({}, use) => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'liad-home-'));
+    const context = await chromium.launchPersistentContext(dir, {
+      headless: true,
+      channel: 'chromium',
+      viewport: null,
+      args: [`--disable-extensions-except=${ROOT}`, `--load-extension=${ROOT}`],
+    });
+    await context.route('https://www.linkedin.com/**', (route) => route.fulfill({ contentType: 'text/html', body: HOME }));
+    await use(context);
+    await context.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  },
+});
+
+async function resize(page, width, height = 1000) {
+  page.cdp ??= await page.context().newCDPSession(page);
+  await page.cdp.send('Emulation.setDeviceMetricsOverride', {
+    width, height, deviceScaleFactor: 1, mobile: false, screenWidth: SCREEN, screenHeight: 2025,
+  });
+}
+
+async function open(context, width, url = 'https://www.linkedin.com/feed/') {
+  const page = await context.newPage();
+  await resize(page, width);
+  await page.goto(url);
+  return page;
+}
+
+const el = (page, name) => page.locator(`[data-case="${name}"]`);
+const left = (page) => page.locator('aside[aria-label="Sidebar"]');
+const right = (page) => page.locator('aside[aria-label="Aside"]');
+const center = (page) => page.locator('section[aria-label="Primary content"]');
+const widthOf = async (locator) => Math.round((await locator.boundingBox()).width);
+const setting = (page, name) => page.locator(`#liad-ui [data-liad-setting="${name}"]`);
+
+async function openSettings(page) {
+  await page.getByRole('button', { name: 'Feed settings' }).click();
+}
+
+async function drag(page, handle, dx) {
+  const box = await handle.boundingBox();
+  const x = box.x + box.width / 2;
+  await page.mouse.move(x, 500);
+  await page.mouse.down();
+  await page.mouse.move(x + dx / 2, 500, { steps: 5 });
+  await page.mouse.move(x + dx, 500, { steps: 5 });
+  await page.mouse.up();
+  return x + dx;
+}
+
+test.describe('layout', () => {
+  test('full width: the feed grows well past LinkedIn\'s 555px with both panels beside it', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect.poll(() => widthOf(center(page))).toBeGreaterThan(1200);
+    await expect(left(page)).toBeVisible();
+    await expect(right(page)).toBeVisible();
+    const [l, c, r] = await Promise.all([left(page), center(page), right(page)].map((x) => x.boundingBox()));
+    expect(l.x + l.width).toBeLessThanOrEqual(c.x);
+    expect(c.x + c.width).toBeLessThanOrEqual(r.x);
+    expect(Math.abs(l.y - c.y)).toBeLessThan(2);
+  });
+
+  test('half width: both panels are hidden and the feed uses the window', async ({ context }) => {
+    const page = await open(context, HALF);
+    await expect(left(page)).toBeHidden();
+    await expect(right(page)).toBeHidden();
+    expect(await widthOf(center(page))).toBeGreaterThan(1300);
+  });
+
+  test('dragging a panel edge resizes it, follows the pointer and survives a reload', async ({ context }) => {
+    const page = await open(context, FULL);
+    const before = await widthOf(left(page));
+    const target = await drag(page, page.locator('.liad-handle[data-side="left"]'), 90);
+    const box = await left(page).boundingBox();
+    expect(Math.round(box.width)).toBeGreaterThan(before + 60);
+    const handle = await page.locator('.liad-handle[data-side="left"]').boundingBox();
+    expect(Math.abs(handle.x + handle.width / 2 - target)).toBeLessThan(6);
+
+    const saved = Math.round(box.width);
+    await page.reload();
+    await expect.poll(() => widthOf(left(page))).toBe(saved);
+  });
+
+  test('dragging the right edge outward widens the right panel', async ({ context }) => {
+    const page = await open(context, FULL);
+    const before = await widthOf(right(page));
+    await drag(page, page.locator('.liad-handle[data-side="right"]'), -90);
+    expect(await widthOf(right(page))).toBeGreaterThan(before + 60);
+  });
+
+  test('shortcuts hide and show each panel', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect(page.locator('.liad-handle[data-side="left"]')).toBeVisible();
+    await page.keyboard.press('Alt+BracketLeft');
+    await expect(left(page)).toBeHidden();
+    await expect(right(page)).toBeVisible();
+    await page.keyboard.press('Alt+BracketRight');
+    await expect(right(page)).toBeHidden();
+    await page.keyboard.press('Alt+BracketLeft');
+    await expect(left(page)).toBeVisible();
+  });
+
+  test('shortcuts do nothing while typing', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect(page.locator('.liad-handle[data-side="left"]')).toBeVisible();
+    await page.getByLabel('search').focus();
+    await page.keyboard.press('Alt+BracketLeft');
+    await page.waitForTimeout(200);
+    await expect(left(page)).toBeVisible();
+  });
+
+  test('double-clicking an edge hides the panel and its tab brings it back', async ({ context }) => {
+    const page = await open(context, FULL);
+    await page.locator('.liad-handle[data-side="left"]').dblclick();
+    await expect(left(page)).toBeHidden();
+    await page.getByRole('button', { name: 'Show left panel' }).click();
+    await expect(left(page)).toBeVisible();
+  });
+
+  test('full and half width windows remember separate settings, and resizing switches', async ({ context }) => {
+    const page = await open(context, HALF);
+    await page.getByRole('button', { name: 'Show right panel' }).click();
+    await expect(right(page)).toBeVisible();
+    await expect(left(page)).toBeHidden();
+    await resize(page, FULL);
+    await expect(left(page)).toBeVisible();
+    await page.keyboard.press('Alt+BracketRight');
+    await expect(right(page)).toBeHidden();
+    await resize(page, HALF);
+    await expect(right(page)).toBeVisible();
+    await expect(left(page)).toBeHidden();
+  });
+
+  test('the settings slider limits the feed width', async ({ context }) => {
+    const page = await open(context, FULL);
+    await openSettings(page);
+    await setting(page, 'feedMax').fill('800');
+    await expect.poll(() => widthOf(center(page))).toBe(800);
+  });
+
+  test('turning layout off restores LinkedIn\'s own layout', async ({ context }) => {
+    const page = await open(context, HALF);
+    await expect(left(page)).toBeHidden();
+    await openSettings(page);
+    await setting(page, 'layoutEnabled').uncheck();
+    await expect(left(page)).toBeVisible();
+    expect(await widthOf(left(page))).toBe(225);
+    expect(await widthOf(center(page))).toBe(555);
+  });
+
+  test('if the columns cannot be found, the page keeps LinkedIn\'s own layout', async ({ context }) => {
+    await context.unroute('https://www.linkedin.com/**');
+    const changed = HOME.replaceAll('<aside aria-label="Sidebar">', '<div class="changed">').replaceAll('<aside aria-label="Aside">', '<div class="changed">').replaceAll('</aside>', '</div>');
+    await context.route('https://www.linkedin.com/**', (route) => route.fulfill({ contentType: 'text/html', body: changed }));
+    const page = await open(context, HALF);
+    await expect(el(page, 'promoted-by')).toBeHidden();
+    expect(await widthOf(center(page))).toBe(555);
+    await expect(page.locator('.changed').first()).toBeVisible();
+    await expect(page.locator('.liad-handle')).toHaveCount(0);
+  });
+
+  test('columns replaced by the page are laid out again', async ({ context }) => {
+    const page = await open(context, HALF);
+    await expect(left(page)).toBeHidden();
+    await page.evaluate(() => {
+      const row = document.querySelector('[data-case="row"]');
+      const fresh = document.createElement('div');
+      fresh.className = 'x2';
+      fresh.innerHTML = row.innerHTML.replaceAll(/ data-liad-[a-z-]+="[^"]*"/g, '');
+      row.replaceWith(fresh);
+    });
+    await expect(left(page)).toBeHidden();
+    expect(await widthOf(center(page))).toBeGreaterThan(1300);
+  });
+
+  for (const tab of ['foryou', 'following']) {
+    test(`the feed's /feed/${tab}/ address gets the layout`, async ({ context }) => {
+      const page = await open(context, HALF, `https://www.linkedin.com/feed/${tab}/`);
+      await expect(left(page)).toBeHidden();
+      expect(await widthOf(center(page))).toBeGreaterThan(1300);
+    });
+  }
+
+  for (const other of ['company/example/', 'feed/update/urn:li:activity:1/']) test(`other pages are left alone: ${other}`, async ({ context }) => {
+    const page = await open(context, HALF, `https://www.linkedin.com/${other}`);
+    await page.waitForTimeout(400);
+    await expect(left(page)).toBeVisible();
+    expect(await widthOf(center(page))).toBe(555);
+    await expect(page.locator('#liad-ui')).toHaveCount(0);
+  });
+
+  test('leaving and returning to the feed without a reload removes and restores the layout', async ({ context }) => {
+    const page = await open(context, HALF);
+    await expect(left(page)).toBeHidden();
+    const go = (url) => page.evaluate((next) => {
+      history.pushState({}, '', next);
+      document.body.append(document.createElement('i'));
+    }, url);
+    await go('/jobs/');
+    await expect(left(page)).toBeVisible();
+    await go('/feed/');
+    await expect(left(page)).toBeHidden();
+  });
+});
+
+test.describe('promotions', () => {
+  test('defaults hide paid posts, upsells and side ads, and nothing else', async ({ context }) => {
+    const page = await open(context, FULL);
+    for (const name of ['promoted-by', 'promoted-with', 'house-ad', 'nav-upsell', 'left-upsell', 'button-upsell', 'campaign-upsell', 'side-ad']) {
+      await expect(el(page, name), name).toBeHidden();
+    }
+    for (const name of ['organic', 'organic-headline', 'message-preview', 'organic-links-premium', 'suggested', 'composer', 'profile-card', 'saved-items', 'news', 'site-footer', 'nav-home', 'nav-business']) {
+      await expect(el(page, name), name).toBeVisible();
+    }
+  });
+
+  for (const [name, cases] of [
+    ['enabled', ['promoted-by', 'promoted-with']],
+    ['hideUpsells', ['house-ad', 'nav-upsell', 'left-upsell', 'button-upsell', 'campaign-upsell']],
+    ['hideSideAds', ['side-ad']],
+  ]) {
+    test(`switching ${name} off shows only its own promotions again`, async ({ context }) => {
+      const page = await open(context, FULL);
+      const all = ['promoted-by', 'promoted-with', 'house-ad', 'nav-upsell', 'left-upsell', 'button-upsell', 'campaign-upsell', 'side-ad'];
+      for (const item of all) await expect(el(page, item), item).toBeHidden();
+      await openSettings(page);
+      await setting(page, name).uncheck();
+      for (const item of cases) await expect(el(page, item), item).toBeVisible();
+      for (const item of all.filter((x) => !cases.includes(x))) await expect(el(page, item), item).toBeHidden();
+    });
+  }
+
+  test('Suggested posts hide only when switched on', async ({ context }) => {
+    const page = await open(context, FULL);
+    await openSettings(page);
+    await setting(page, 'hideSuggested').check();
+    await expect(el(page, 'suggested')).toBeHidden();
+    await expect(el(page, 'organic')).toBeVisible();
+    await setting(page, 'hideSuggested').uncheck();
+    await expect(el(page, 'suggested')).toBeVisible();
+  });
+});
+
+test.describe('recommendations', () => {
+  const dismiss = (page, name) => page.getByRole('button', { name: `Don't recommend ${name}`, exact: true });
+
+  test('each recommendation gets a dismiss button; posts do not', async ({ context }) => {
+    const page = await open(context, FULL);
+    for (const name of ['Acme', 'Acme Music', 'Globex AI', 'Initech Industries']) await expect(dismiss(page, name)).toHaveCount(1);
+    await expect(el(page, 'post-by-acme').locator('.liad-dismiss')).toHaveCount(0);
+  });
+
+  test('dismissing hides only that recommendation, does not open it, and is remembered', async ({ context }) => {
+    const page = await open(context, FULL);
+    await dismiss(page, 'Acme').click();
+    await expect(el(page, 'rec-acme')).toBeHidden();
+    await expect(el(page, 'rec-acme-music')).toBeVisible();
+    await expect(el(page, 'rec-globex')).toBeVisible();
+    await expect(el(page, 'post-by-acme')).toBeVisible();
+    expect(new URL(page.url()).pathname).toBe('/feed/');
+    await page.reload();
+    await expect(dismiss(page, 'Globex AI')).toBeVisible();
+    await expect(el(page, 'rec-acme')).toBeHidden();
+  });
+
+  test('names can be typed, match whole words in any case, and removing one brings it back', async ({ context }) => {
+    const page = await open(context, FULL);
+    await openSettings(page);
+    await setting(page, 'mutedNames').fill('initech\nGlob');
+    await setting(page, 'mutedNames').blur();
+    await expect(el(page, 'rec-initech')).toBeHidden();
+    await expect(el(page, 'rec-globex')).toBeVisible();
+    await setting(page, 'mutedNames').fill('');
+    await setting(page, 'mutedNames').blur();
+    await expect(el(page, 'rec-initech')).toBeVisible();
+  });
+
+  test('the box stays while it still shows someone you followed', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect(dismiss(page, 'Acme')).toBeVisible();
+    await el(page, 'rec-acme').locator('button').first().evaluate((button) => {
+      button.setAttribute('aria-label', 'Following Acme');
+      button.textContent = 'Following';
+    });
+    for (const name of ['Acme Music', 'Globex AI', 'Initech Industries']) await dismiss(page, name).click();
+    await expect(el(page, 'rec-initech')).toBeHidden();
+    await expect(el(page, 'recommendations')).toBeVisible();
+    await expect(el(page, 'rec-acme')).toBeVisible();
+  });
+
+  test('the box goes away once every recommendation in it is dismissed', async ({ context }) => {
+    const page = await open(context, FULL);
+    for (const name of ['Acme', 'Acme Music', 'Globex AI', 'Initech Industries']) await dismiss(page, name).click();
+    await expect(el(page, 'recommendations')).toBeHidden();
+  });
+});

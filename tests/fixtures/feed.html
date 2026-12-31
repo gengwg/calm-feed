@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn feed fixture</title>
+  <style>
+    .card { border: 1px solid #ccc; margin: 8px; padding: 8px; }
+    body { font-family: sans-serif; }
+  </style>
+</head>
+<body>
+<main data-testid="mainFeed">
+  <div class="card" role="listitem" componentkey="update-card-focus-A" data-case="new-promoted" data-gold="hide" data-rule="label">
+    <p componentkey="h-a1"><span>Example Company</span></p>
+    <p componentkey="h-a2"><span>1st</span></p>
+    <p componentkey="h-a3"><span>Promoted</span></p>
+    <div data-testid="expandable-text-box"><p>Organic-looking body copy for the promoted card.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-B" data-case="new-promoted-late-header" data-gold="hide" data-rule="label">
+    <p componentkey="h-b1"><span>Example Company</span></p>
+    <p componentkey="h-b2"><span>1st</span></p>
+    <p componentkey="h-b3"><span>2nd</span></p>
+    <p componentkey="h-b4"><span>Promoted</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-C" data-case="new-sponsored" data-gold="hide" data-rule="label">
+    <p componentkey="h-c1"><span>Example Company</span></p>
+    <p componentkey="h-c2"><span>1st</span></p>
+    <p componentkey="h-c3"><span>Sponsored</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-D" data-case="marker-other-language" data-gold="hide" data-rule="marker">
+    <div componentkey="tracking-urn:li:sponsoredContentV2:456"></div>
+    <p componentkey="h-d1"><span>Beispiel GmbH</span></p>
+    <p componentkey="h-d2"><span>1. Grad</span></p>
+    <p componentkey="h-d3"><span>Werbung</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-E" data-case="split-label" data-gold="hide" data-rule="label">
+    <p componentkey="h-e1"><span>Pro<span>moted</span></span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card feed-shared-update-v2" data-case="old-promoted" data-gold="hide" data-rule="label">
+    <div class="update-components-actor">
+      <span class="update-components-actor__sub-description">Promoted</span>
+    </div>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-F" data-case="marker-only" data-gold="hide" data-rule="marker">
+    <div componentkey="tracking-urn:li:sponsoredContentV2:123"></div>
+    <p componentkey="h-f1"><span>Example Company</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-G" data-case="organic-body" data-gold="keep">
+    <p componentkey="h-g1"><span>Organic Company</span></p>
+    <p componentkey="h-g2"><span>2nd</span></p>
+    <p componentkey="h-g3"><span>1st</span></p>
+    <div data-testid="expandable-text-box">
+      <p>An organic post about what "Promoted" means in a feed.</p>
+    </div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-H" data-case="organic-body-exact" data-gold="keep">
+    <p componentkey="h-h1"><span>Organic Company</span></p>
+    <p componentkey="h-h2"><span>2nd</span></p>
+    <p componentkey="h-h3"><span>1st</span></p>
+    <div data-testid="expandable-text-box"><p componentkey="body-h"><span>Promoted</span></p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-I" data-case="hidden-label" data-gold="keep">
+    <p componentkey="h-i1"><span style="display:none">Promoted</span><span>Organic update</span></p>
+    <p componentkey="h-i2"><span>2nd</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-J" data-case="organic-comment" data-gold="keep">
+    <p componentkey="h-j1"><span>Organic Company</span></p>
+    <p componentkey="h-j2"><span>2nd</span></p>
+    <p componentkey="h-j3"><span>1st</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+    <div class="comment"><p><span>Promoted</span></p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-K" data-case="organic-company-name" data-gold="keep">
+    <p componentkey="h-k1"><span>Promoted Labs</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-L" data-case="suggested" data-gold="keep">
+    <p componentkey="h-l1"><span>Example Company</span></p>
+    <p componentkey="h-l2"><span>Suggested</span></p>
+    <div data-testid="expandable-text-box"><p>Body copy.</p></div>
+  </div>
+
+  <div class="card feed-shared-update-v2" data-case="nested-organic" data-gold="keep">
+    <p componentkey="h-m1"><span>Organic Company</span></p>
+    <div data-testid="expandable-text-box"><p>Outer organic body.</p></div>
+    <div class="card feed-shared-update-v2" data-case="nested-promoted" data-gold="hide" data-rule="label">
+      <div class="update-components-actor">
+        <span class="update-components-actor__sub-description">Promoted</span>
+      </div>
+      <div data-testid="expandable-text-box"><p>Nested promoted body.</p></div>
+    </div>
+  </div>
+
+  <div class="card" role="listitem" componentkey="update-card-focus-N" data-case="nested-body-first-promoted" data-gold="hide" data-rule="label">
+    <div class="card feed-shared-update-v2" data-case="nested-body-first-inner-organic" data-gold="keep">
+      <p componentkey="h-n0"><span>Organic Company</span></p>
+      <div data-testid="expandable-text-box"><p>Inner organic body.</p></div>
+    </div>
+    <p componentkey="h-n1"><span>Promoted</span></p>
+    <div data-testid="expandable-text-box"><p>Outer body.</p></div>
+  </div>
+</main>
+
+<div class="card" role="listitem" componentkey="update-card-focus-outside" data-case="outside-feed" data-gold="keep">
+  <div componentkey="tracking-urn:li:sponsoredContentV2:999"></div>
+  <p componentkey="h-out1"><span>Promoted</span></p>
+  <div data-testid="expandable-text-box"><p>Outside the feed root.</p></div>
+</div>
+</body>
+</html>
