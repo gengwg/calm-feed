@@ -6,6 +6,15 @@ Unofficial: not affiliated with or endorsed by LinkedIn.
 
 > **Account risk.** LinkedIn's [rules](https://www.linkedin.com/help/linkedin/answer/a1341387) ban extensions that change its appearance or hide ads, and say accounts that use them may be restricted. Decide for yourself whether to use this.
 
+## Before and after
+
+Taken on a [made-up page](docs/demo.html) with the real extension. Every name and post is invented, and promotions are tinted yellow so you can spot them.
+
+| | Without Calm Feed | With Calm Feed |
+|---|---|---|
+| Full width, settings open | ![Three narrow columns in the middle of a wide window, with ads](docs/full-before.png) | ![The feed fills the window between both panels, with no ads and the settings open](docs/full-after.png) |
+| Half width | ![Side panels squeeze the feed into a narrow strip](docs/half-before.png) | ![The feed fills the window, both panels are hidden and the ads are gone](docs/half-after.png) |
+
 ## What it does
 
 - **Panels:** drag the edge of the left or right panel to resize it. Double-click the edge, or press Alt+[ or Alt+], to hide it. A tab at the window edge brings it back.
@@ -56,6 +65,8 @@ pnpm install
 pnpm exec playwright install chromium
 pnpm test
 ```
+
+`node docs/screenshots.js` retakes the pictures above.
 
 The tests load the real extension in Chromium against a synthetic page and never contact LinkedIn. Please check changes on the live site by hand and do not script it: LinkedIn also bans automated activity. Never put real posts or names in a fixture or an issue.
 

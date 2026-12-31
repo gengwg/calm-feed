@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Calm Feed demo page: every name and post is invented</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f1efea; color: #222; font: 14px/1.45 system-ui, sans-serif; }
+    header { background: #fff; border-bottom: 1px solid #ddd; height: 52px; }
+    header ul { max-width: 1128px; margin: 0 auto; padding: 0 16px; height: 52px; display: flex; gap: 28px; align-items: center; list-style: none; color: #555; }
+    header li:first-child { font-weight: 700; color: #2a5d84; margin-right: auto; }
+    p, h2 { margin: 0; }
+    h2 { font-size: 16px; margin-bottom: 8px; }
+    a { color: inherit; text-decoration: none; }
+    .page { width: min(1128px, 100%); margin: 0 auto; padding-top: 24px; }
+    .row { display: grid; grid-template-columns: 225px minmax(0, 555px) 300px; gap: 24px; }
+    .card { background: #fff; border: 1px solid #ddd; border-radius: 8px; margin-bottom: 8px; padding: 14px 16px; }
+    .muted { color: #777; font-size: 13px; }
+    .who { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+    .who strong { display: block; }
+    .face { width: 44px; height: 44px; border-radius: 50%; flex: none; }
+    .square { border-radius: 6px; }
+    .picture { height: 210px; margin: 12px -16px -14px; border-radius: 0 0 8px 8px; }
+    .entry { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid #eee; }
+    .entry div:nth-child(2) { flex: 1; }
+    .entry button[aria-label^="Follow"] { font: inherit; color: #2a5d84; background: none; border: 1px solid #2a5d84; border-radius: 99px; padding: 4px 14px; }
+    .ad { background: #fbeed2; }
+    .label { color: #a35b00; font-weight: 600; }
+    svg { display: none; }
+  </style>
+</head>
+<body>
+<header><ul data-testid="primary-nav"><li>demo</li><li>Home</li><li>Network</li><li>Jobs</li><li>Messages</li></ul></header>
+<main id="workspace"><div class="page"><div class="row">
+  <aside aria-label="Sidebar">
+    <div class="card"><div class="face" style="background:#7fa6c4;margin-bottom:8px"></div><strong>Sam Example</strong><p class="muted">Engineer in Sampletown</p></div>
+    <div class="card"><p>Profile viewers <b>12</b></p><p>Post impressions <b>34</b></p></div>
+    <div class="card ad"><a href="/premium/"><p>Try Premium for $0</p></a></div>
+  </aside>
+  <section aria-label="Primary content"><div>
+    <div class="card muted">Start a post</div>
+    <div data-testid="mainFeed">
+      <div class="card ad" role="listitem" componentkey="update-card-focus-1">
+        <div class="who"><div class="face square" style="background:#d9a441"></div><div><strong>Umbrella Cloud</strong><p componentkey="a1" class="label"><span>Promoted</span></p></div></div>
+        <div data-testid="expandable-text-box">Ten reasons to book a demo today.</div>
+        <div class="picture" style="background:linear-gradient(120deg,#e8b95c,#d98b41)"></div>
+      </div>
+      <div class="card" role="listitem" componentkey="update-card-focus-2">
+        <h2>Recommended for you</h2>
+        <div role="list">
+          <div class="entry" role="listitem"><div class="face square" style="background:#8a7fc4"></div><div><strong>Acme</strong><p class="muted">Because of your profile</p></div><button aria-label="Follow Acme">+ Follow</button></div>
+          <div class="entry" role="listitem"><div class="face square" style="background:#6fae8f"></div><div><strong>Globex</strong><p class="muted">Because of your profile</p></div><button aria-label="Follow Globex">+ Follow</button></div>
+        </div>
+      </div>
+      <div class="card" role="listitem" componentkey="update-card-focus-3">
+        <div class="who"><div class="face" style="background:#c47f8d"></div><div><strong>Robin Placeholder</strong><p componentkey="b1" class="muted"><span>2h</span></p></div></div>
+        <div data-testid="expandable-text-box">We moved our nightly jobs to a smaller machine and nobody noticed. Here is what we measured first.</div>
+        <div class="picture" style="background:linear-gradient(120deg,#8fb7d6,#5c86a8)"></div>
+        <svg id="overflow-web-ios-small"></svg>
+      </div>
+      <div class="card" role="listitem" componentkey="update-card-focus-4">
+        <div class="who"><div class="face" style="background:#7fc4b5"></div><div><strong>Kim Sample</strong><p componentkey="c1" class="muted"><span>5h</span></p></div></div>
+        <div data-testid="expandable-text-box">Slides from my talk on writing tests that can actually fail.</div>
+        <div class="picture" style="background:linear-gradient(120deg,#a5cfa0,#6d9f78)"></div>
+        <svg id="overflow-web-ios-small"></svg>
+      </div>
+    </div>
+  </div></section>
+  <aside aria-label="Aside">
+    <div class="card"><h2>News</h2><p>Bakery opens second oven</p><p class="muted">1h ago</p><br><p>Town clock now on time</p><p class="muted">3h ago</p></div>
+    <div class="card ad"><button hidden>Ad Options</button><iframe title="Advertisement" srcdoc="<body style='margin:0;font:600 15px system-ui;color:#a35b00'>Advertisement" style="border:0;width:100%;height:150px"></iframe></div>
+  </aside>
+</div></div></main>
+</body>
+</html>
