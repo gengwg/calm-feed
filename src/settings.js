@@ -9,6 +9,7 @@
     hideUpsells: true,
     hideSideAds: true,
     hideSuggested: false,
+    hideUnfollowed: false,
     layoutEnabled: true,
     mutedNames: [],
     layouts: {

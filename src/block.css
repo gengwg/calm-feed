@@ -1,3 +1,24 @@
 [data-liad-hidden="true"] {
   display: none !important;
 }
+
+/* Folded, not removed: with nothing left on screen LinkedIn would keep loading more posts. */
+[data-liad-hidden="true"][data-liad-rule="unfollowed"] {
+  display: block !important;
+  min-height: 0 !important;
+  height: 28px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+}
+
+[data-liad-hidden="true"][data-liad-rule="unfollowed"] > * {
+  display: none !important;
+}
+
+[data-liad-hidden="true"][data-liad-rule="unfollowed"]::before {
+  content: "Folded: from someone you don't follow";
+  display: block;
+  font: 12px/28px system-ui, sans-serif;
+  text-align: center;
+  opacity: 0.55;
+}

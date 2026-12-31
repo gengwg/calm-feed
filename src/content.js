@@ -27,7 +27,7 @@
 
   function scanNow() {
     if (!settings) return;
-    const kinds = { paid: settings.enabled, upsells: settings.hideUpsells, suggested: settings.hideSuggested };
+    const kinds = { paid: settings.enabled, upsells: settings.hideUpsells, suggested: settings.hideSuggested, unfollowed: settings.hideUnfollowed };
     for (const root of document.querySelectorAll(window.CalmFeedDetector.FEED_SELECTOR)) {
       window.CalmFeedDetector.scan(root, kinds);
     }

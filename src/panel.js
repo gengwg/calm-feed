@@ -10,6 +10,7 @@
     ['hideUpsells', 'Hide LinkedIn\'s own promotions'],
     ['hideSideAds', 'Hide side-panel ads'],
     ['hideSuggested', 'Hide "Suggested" posts'],
+    ['hideUnfollowed', 'Fold posts from people you don\'t follow'],
     ['layoutEnabled', 'Adjust the page layout'],
   ];
   const LAYOUT_SWITCHES = [
