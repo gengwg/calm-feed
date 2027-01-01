@@ -43,6 +43,19 @@ Open "Calm Feed" from the app grid and sign in. The app has its own browser prof
 
 The window runs in X11 mode, because on one GNOME Wayland desktop a password copied from a password manager would not paste otherwise.
 
+## Optional: a window for X
+
+`app/x-window` opens X in its own window in the same way. It hides nothing itself. For that it uses [Control Panel for Twitter](https://soitis.dev/control-panel-for-twitter), a separate extension by another author that you add from the Chrome Web Store.
+
+```sh
+app/x-window/install.sh
+~/.local/bin/x-window --store
+```
+
+Click "Add to Chrome", close that window, then open "X Window" from the app grid and sign in. Right-click its dock icon and choose "Control Panel settings" to change what is hidden; "Full-width timeline content" is off by default.
+
+Not affiliated with X or with that extension. Check X's terms before using it. `app/x-window/uninstall.sh` works like the one above.
+
 ## Use it as an extension only
 
 - **Chromium or Chrome:** open `chrome://extensions`, turn on Developer mode, click **Load unpacked** and choose this folder.

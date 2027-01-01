@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=X Window
+Comment=X in its own window, with Control Panel for Twitter
+Exec="@HOME@/.local/bin/x-window"
+Icon=@HOME@/.local/share/icons/hicolor/scalable/apps/x-window.svg
+Categories=Network;
+StartupWMClass=x-window
+Actions=settings;store;
+
+[Desktop Action settings]
+Name=Control Panel settings
+Exec="@HOME@/.local/bin/x-window" --settings
+
+[Desktop Action store]
+Name=Get the extension
+Exec="@HOME@/.local/bin/x-window" --store
