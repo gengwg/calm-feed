@@ -1,0 +1,15 @@
+#!/bin/sh
+# X in its own Chromium window, with its own profile.
+# The Chromium snap cannot read hidden folders in $HOME, so the profile lives in its data folder.
+# X11 mode because a password copied from a password manager would not paste in Wayland mode.
+ext=kpmjjdhbcfebfjgdnpjagcndoelnidfj # Control Panel for Twitter
+case "${1:-}" in
+  --store) url="https://chromewebstore.google.com/detail/$ext" ;;
+  --settings) url="chrome-extension://$ext/options.html" ;;
+  *) url=--app=https://x.com/home ;;
+esac
+exec /snap/bin/chromium \
+  --user-data-dir="$HOME/snap/chromium/common/x-window/profile" \
+  --no-first-run --no-default-browser-check \
+  --ozone-platform=x11 --class=x-window \
+  "$url"
