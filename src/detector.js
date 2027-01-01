@@ -143,11 +143,28 @@
     return Boolean(card.querySelector(HOUSE_AD)) && !isPost(card);
   }
 
-  function ruleFor(card, { paid = true, upsells = false, suggested = false }) {
+  // LinkedIn puts "Follow" or "Connect" beside an author you have no link to.
+  // What element holds the word varies, so look for the word itself. Only the
+  // part above the text counts (or above the reactions, in a post without text),
+  // and a post that someone you follow chose to repost is kept.
+  function isUnfollowed(card) {
+    const end = Array.from(card.querySelectorAll(BODY_SELECTOR)).find((node) => localToCard(node, card))
+      || card.querySelector('svg[id^="thumbs-up-outline"]');
+    if (!end) return false;
+    const header = Array.from(card.querySelectorAll('p, span, a, button, [role="button"]'))
+      .filter((node) => localToCard(node, card) && isBeforeBody(node, end));
+    const texts = header.map((node) => normalizeText(node.textContent));
+    if (texts.some((text) => /reposted this$/.test(text))) return false;
+    return texts.some((text) => /^[·•\s]*(Follow|Connect)$/.test(text))
+      || header.some((node) => /^(Follow|Connect with) \S/.test(node.getAttribute('aria-label') || ''));
+  }
+
+  function ruleFor(card, { paid = true, upsells = false, suggested = false, unfollowed = false }) {
     if (card.matches(CARD_SELECTOR)) {
       if (paid && hasLocalMarker(card)) return 'marker';
       if (paid && hasLocalLabel(card, isPaidLabel)) return 'label';
       if (suggested && hasLocalLabel(card, (text) => text === SUGGESTED)) return 'suggested';
+      if (unfollowed && isPost(card) && isUnfollowed(card)) return 'unfollowed';
     }
     return upsells && isHouseAd(card) ? 'upsell' : null;
   }

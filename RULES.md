@@ -12,6 +12,7 @@ What the extension looks for, and where each rule came from. "Live" means seen o
 | Promoted post, marker | `[componentkey*="urn:li:sponsoredContentV2"]` | EasyList; not seen live | `marker-only`, `marker-other-language` |
 | Post body, where labels are ignored | `[data-testid="expandable-text-box"]` | Live | `organic-body-exact` |
 | Suggested post | Exact header label `Suggested` | Sifter; not seen live | `suggested` |
+| Post from someone you don't follow | The word `Follow` or `Connect` on its own, or as a button's label, above the post's text, unless a line there ends in `reposted this` (English) | Works live on the For you tab; markup not inspected | `unfollowed`, `unfollowed-repost`, `followed-with-reshare` |
 | LinkedIn's own ad in the feed | `a[href*="src=li-ghom"]` or `img[src*="/galapagos-"]`, and none of a post's parts | LinkedIn Tidy; not seen live | `house-ad`, `organic-links-premium` |
 | Premium upsell | In a side panel or the top bar: a link to `/premium` whose text starts with a verb such as "Try" and names Premium, or a button that says only that | PeaceBeStill; not seen live | `nav-upsell`, `left-upsell`, `button-upsell`, `message-preview` |
 | Campaign Manager upsell | Exact `Try Campaign Manager` | Live | `campaign-upsell` |

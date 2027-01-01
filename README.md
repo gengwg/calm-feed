@@ -22,7 +22,7 @@ Taken on a [made-up page](docs/demo.html) with the real extension. Every name an
 - **Panels:** drag the edge of the left or right panel to resize it. Double-click the edge, or press Alt+[ or Alt+], to hide it. A tab at the window edge brings it back.
 - **Feed width:** the feed uses the space the panels leave, up to a limit you set.
 - **Window size:** windows up to 70% of the screen width keep their own layout, separate from wider ones.
-- **Promotions:** hides promoted posts, side-panel ads, and LinkedIn's promotions for its own Premium, Campaign Manager and puzzles. "Suggested" posts have a switch that is off by default.
+- **Promotions:** hides promoted posts, side-panel ads, and LinkedIn's promotions for its own Premium, Campaign Manager and puzzles. Two more switches are off by default: one hides "Suggested" posts, and one folds posts from people and companies you don't follow into a thin line.
 - **Recommendations:** adds an × to each "Recommended for you" entry that hides that company or person there for good. The list is in the settings: `"Acme"` in quotes matches only that name, and `Acme` without quotes also covers Acme Music. Only one of these boxes shows at a time.
 
 The gear at the bottom left of the page has all the settings. If the extension cannot find LinkedIn's columns, LinkedIn's own layout stays.
@@ -37,7 +37,7 @@ cd calm-feed
 app/install.sh
 ```
 
-Open "Calm Feed" from the app grid and sign in. The app has its own browser profile, so it does not share a login with your other browsers. After a `git pull`, run `app/install.sh` again and restart the app.
+Open "Calm Feed" from the app grid and sign in. The app has its own browser profile, so it does not share a login with your other browsers. After a `git pull`, run `app/install.sh` again, then quit the app (right-click its dock icon) and reopen it. Closing one of several windows is not enough.
 
 `app/uninstall.sh` removes the app and keeps the login. Add `--purge` to delete the login too.
 

@@ -225,7 +225,7 @@ test.describe('promotions', () => {
     for (const name of ['promoted-by', 'promoted-with', 'house-ad', 'nav-upsell', 'left-upsell', 'button-upsell', 'campaign-upsell', 'side-ad']) {
       await expect(el(page, name), name).toBeHidden();
     }
-    for (const name of ['organic', 'organic-headline', 'message-preview', 'organic-links-premium', 'suggested', 'composer', 'profile-card', 'saved-items', 'news', 'site-footer', 'nav-home', 'nav-business']) {
+    for (const name of ['organic', 'unfollowed', 'unfollowed-repost', 'organic-headline', 'message-preview', 'organic-links-premium', 'suggested', 'composer', 'profile-card', 'saved-items', 'news', 'site-footer', 'nav-home', 'nav-business']) {
       await expect(el(page, name), name).toBeVisible();
     }
   });
@@ -245,6 +245,30 @@ test.describe('promotions', () => {
       for (const item of all.filter((x) => !cases.includes(x))) await expect(el(page, item), item).toBeHidden();
     });
   }
+
+  test('posts from people you do not follow fold to a thin line, only when switched on', async ({ context }) => {
+    const page = await open(context, FULL);
+    await expect(el(page, 'promoted-by')).toBeHidden();
+    const heightOf = async (name) => (await el(page, name).boundingBox()).height;
+    expect(await heightOf('unfollowed')).toBeGreaterThan(60);
+    await openSettings(page);
+    await setting(page, 'hideUnfollowed').check();
+    for (const name of ['unfollowed', 'post-by-acme']) {
+      await expect.poll(() => heightOf(name), name).toBeLessThan(40);
+      // Never to nothing: LinkedIn would keep loading posts to fill the gap.
+      expect(await heightOf(name), name).toBeGreaterThan(20);
+      await expect(el(page, name).locator('[data-testid="expandable-text-box"]')).toBeHidden();
+    }
+    for (const name of ['organic', 'unfollowed-repost', 'followed-with-reshare', 'recommendations']) {
+      expect(await heightOf(name), name).toBeGreaterThan(60);
+    }
+    // A later scan must not undo it.
+    await page.evaluate(() => document.querySelector('[data-testid="mainFeed"]').append(document.createElement('i')));
+    await page.waitForTimeout(400);
+    expect(await heightOf('unfollowed')).toBeLessThan(40);
+    await setting(page, 'hideUnfollowed').uncheck();
+    await expect.poll(() => heightOf('unfollowed')).toBeGreaterThan(60);
+  });
 
   test('Suggested posts hide only when switched on', async ({ context }) => {
     const page = await open(context, FULL);
@@ -404,4 +428,47 @@ test('the layout still applies when the feed list has a name we do not know', as
   await expect(left(page)).toBeHidden();
   await expect(right(page)).toBeHidden();
   expect(await widthOf(center(page))).toBeGreaterThan(1300);
+});
+
+test.describe('posts from people you do not follow, however the header is built', () => {
+  const menus = '<button aria-label="Open control menu for post by A Stranger"></button><button aria-label="Hide post by A Stranger"></button>';
+  const headers = {
+    'a link': '<p componentkey="x1"><span>A Stranger</span></p><a href="#"><span>Follow</span></a>',
+    'a div acting as a button': '<p componentkey="x1"><span>A Stranger</span></p><div role="button" tabindex="0"><span>Follow</span></div>',
+    'plain text after a dot': '<p componentkey="x1"><span>A Stranger</span><span> · Follow</span></p>',
+    'a labelled icon button': '<p componentkey="x1"><span>A Stranger</span></p><button aria-label="Follow A Stranger"><svg></svg></button>',
+    'a button after many others': `${menus}<button></button><button></button><p componentkey="x1"><span>A Stranger</span></p><p componentkey="x2"><span>3h</span></p><button>Follow</button>`,
+  };
+  for (const [name, header] of Object.entries(headers)) {
+    test(name, async ({ context }) => {
+      const page = await open(context, FULL);
+      await openSettings(page);
+      await setting(page, 'hideUnfollowed').check();
+      await page.evaluate((html) => {
+        const card = document.querySelector('[data-case="organic"]').cloneNode(true);
+        card.dataset.case = 'variant';
+        card.innerHTML = `${html}<div data-testid="expandable-text-box">Body</div><button><svg id="overflow-web-ios-small"></svg></button>`;
+        document.querySelector('[data-testid="mainFeed"]').append(card);
+      }, header);
+      await expect.poll(async () => (await el(page, 'variant').boundingBox()).height).toBeLessThan(40);
+      expect((await el(page, 'organic').boundingBox()).height).toBeGreaterThan(60);
+    });
+  }
+
+  test('"Follow" in the text, the comments or a headline does not fold a post', async ({ context }) => {
+    const page = await open(context, FULL);
+    await openSettings(page);
+    await setting(page, 'hideUnfollowed').check();
+    await expect.poll(async () => (await el(page, 'unfollowed').boundingBox()).height).toBeLessThan(40);
+    await page.evaluate(() => {
+      const card = document.querySelector('[data-case="organic"]').cloneNode(true);
+      card.dataset.case = 'followed';
+      card.innerHTML = '<p componentkey="y1"><span>Kim Sample</span></p><p componentkey="y2"><span>Follow your nose</span></p>'
+        + '<div data-testid="expandable-text-box"><span>Follow</span></div><button><svg id="overflow-web-ios-small"></svg></button>'
+        + '<div class="comment"><span>A Stranger</span><button>Follow</button></div>';
+      document.querySelector('[data-testid="mainFeed"]').append(card);
+    });
+    await page.waitForTimeout(400);
+    expect((await el(page, 'followed').boundingBox()).height).toBeGreaterThan(60);
+  });
 });

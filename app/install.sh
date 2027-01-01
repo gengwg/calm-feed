@@ -15,4 +15,4 @@ home=$(printf %s "$HOME" | sed 's/[&|\\]/\\&/g')
 # The launcher names the icon file directly: GNOME's dock may not notice a new icon until the next login.
 sed "s|@HOME@|$home|g" "$root/app/calm-feed.desktop" > "$HOME/.local/share/applications/calm-feed.desktop"
 update-desktop-database "$HOME/.local/share/applications" 2>/dev/null || true
-echo "Installed. Open \"Calm Feed\" from the app grid, or run ~/.local/bin/calm-feed. Restart it if it was open."
+echo "Installed. Open \"Calm Feed\" from the app grid, or run ~/.local/bin/calm-feed. If it was open, quit it first: closing one of several windows is not enough."
