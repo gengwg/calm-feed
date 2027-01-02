@@ -5,7 +5,7 @@
 
   const SIDES = ['left', 'right'];
 
-  function create({ getLayout, onChange }) {
+  function create({ withSettings, getLayout, onChange }) {
     const root = document.createElement('div');
     root.id = 'liad-ui';
     const handles = {};
@@ -82,8 +82,8 @@
     function update(settings, mode, nextView) {
       view = nextView;
       if (!root.isConnected) document.documentElement.append(root);
-      place(panel.root, true);
-      place(gear, true);
+      place(panel.root, withSettings);
+      place(gear, withSettings);
       panel.update(settings, mode);
       for (const side of SIDES) {
         const shown = Boolean(view && view.shown[side]);

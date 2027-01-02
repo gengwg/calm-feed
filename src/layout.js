@@ -15,7 +15,18 @@
 
   const MESSAGING = /^\/messaging(\/|$)/;
 
-  const isAdjustable = () => [HOME, PROFILE, MESSAGING].some((page) => page.test(location.pathname));
+  // LinkedIn shows some pages inside a frame that fills the window and keeps its
+  // own address there, so the address that counts is the outer one.
+  const inFrame = window !== window.top;
+  function pagePath() {
+    try {
+      return window.top.location.pathname;
+    } catch {
+      return ''; // LinkedIn embedded in another site.
+    }
+  }
+
+  const isAdjustable = () => (inFrame ? [MESSAGING] : [HOME, PROFILE, MESSAGING]).some((page) => page.test(pagePath()));
 
   function findContent() {
     // The page's main section comes last: it is there whatever the feed list is called.
@@ -34,7 +45,7 @@
       const before = (el) => Boolean(el.compareDocumentPosition(center) & Node.DOCUMENT_POSITION_FOLLOWING);
       const left = panels.find(before) || null;
       // On the messaging page that would be the conversation list, which must not be hidden.
-      if (left && MESSAGING.test(location.pathname)) return null;
+      if (left && MESSAGING.test(pagePath())) return null;
       return { row, center, left, right: panels.find((el) => !before(el)) || null };
     }
     return null;
@@ -94,5 +105,5 @@
     return { left, right, offered, shown, gap: GAP };
   }
 
-  window.LiadLayout = { apply, clear, isAdjustable };
+  window.LiadLayout = { apply, clear, isAdjustable, inFrame };
 })();

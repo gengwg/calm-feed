@@ -14,13 +14,17 @@
   const { FEED_SELECTOR, PANEL_SELECTOR } = window.CalmFeedDetector;
   const PUZZLE_SEEDS = `#workspace p:not(${FEED_SELECTOR} *, [data-testid="expandable-text-box"] *)`;
   const PUZZLE_TEXT = /^[\w ]{2,20} is LinkedIn[’']s daily [\w ]{0,20}(puzzle|game)\.?$/;
-  const AD_SEEDS = 'aside iframe[title="advertisement" i], aside iframe[componentkey$="_ad"], aside [data-sponsored-tracking-url], aside .ad-banner-container';
+  // LinkedIn has no other use for a frame in a side panel. Its adverts for itself
+  // carry no label, but their links do.
+  const AD_SEEDS = ['iframe', '[data-sponsored-tracking-url]', '.ad-banner-container', 'a[href*="trk=li_FA_"]']
+    .map((ad) => `${PANEL_SELECTOR} ${ad}`).join(',');
   // Some side ads are ordinary page content with only a visible label.
   const AD_LABEL_SEEDS = `${PANEL_SELECTOR} :is(p, span, div, button, h2, h3)`;
   const AD_LABEL = /^(Promoted|Sponsored)[\s.·•…]*$/;
   const TYPING = 'input, textarea, [contenteditable]:not([contenteditable="false"])';
   const AD_TEXT = /^(Ad|Ad Options|Advertisement|Promoted|Sponsored|\s|[•·])+$/i;
   const BOUNDARY = 'aside, header, nav, ul, ol, main, section, body';
+  const AD_BOUNDARY = BOUNDARY.replace(' section,', '');
   const CONTENT = 'a, button, input, img, iframe, video';
 
   const textOf = (el) => el.textContent.replace(/\s+/g, ' ').trim();
@@ -41,11 +45,11 @@
 
   // Grow to the surrounding card, but stop before taking anything that is not
   // part of the promotion.
-  function cardOf(seed, allowed) {
+  function cardOf(seed, allowed, boundary = BOUNDARY) {
     let node = seed;
     for (;;) {
       const parent = node.parentElement;
-      if (!parent || parent.matches(BOUNDARY)) return node;
+      if (!parent || parent.matches(boundary)) return node;
       if (![...parent.children].every((child) => child === node || isQuiet(child, allowed))) return node;
       node = parent;
     }
@@ -85,7 +89,7 @@
       }
     }
     if (sideAds) {
-      for (const el of document.querySelectorAll(AD_SEEDS)) found.set(cardOf(el, AD_TEXT), 'panel-ad');
+      for (const el of document.querySelectorAll(AD_SEEDS)) found.set(cardOf(el, AD_TEXT, AD_BOUNDARY), 'panel-ad');
       for (const el of document.querySelectorAll(AD_LABEL_SEEDS)) {
         const card = AD_LABEL.test(textOf(el)) && labelledAdOf(el);
         if (card) found.set(card, 'panel-ad');

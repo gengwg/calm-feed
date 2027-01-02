@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Calm Feed",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "description": "Adjustable columns and fewer promotions on the LinkedIn home feed. Unofficial. Runs locally and sends no data.",
   "icons": {
     "16": "icons/16.png",
@@ -35,7 +35,8 @@
         "src/ui.js",
         "src/content.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "action": {

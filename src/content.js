@@ -21,7 +21,12 @@
     let view = null;
     if (settings.layoutEnabled) view = window.LiadLayout.apply(settings.layouts[mode()]);
     else window.LiadLayout.clear();
-    ui ??= window.LiadUi.create({ getLayout: () => settings.layouts[mode()], onChange });
+    // A frame gets only the handles for its own columns; the settings button is on the outer page.
+    if (window.LiadLayout.inFrame && !view) {
+      if (ui) ui.remove();
+      return;
+    }
+    ui ??= window.LiadUi.create({ withSettings: !window.LiadLayout.inFrame, getLayout: () => settings.layouts[mode()], onChange });
     ui.update(settings, mode(), view);
   }
 
