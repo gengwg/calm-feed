@@ -9,6 +9,9 @@
     '[data-testid="NetworkFeedListCollection"] [role="listitem"]:not([role="listitem"] *)',
     '.feed-shared-update-v2',
   ].join(', ');
+  // The floating chat box is an aside too, but not one of the page's columns.
+  const CHAT_BOX = ':is(#msg-overlay, .msg-overlay-container)';
+  const PANEL_SELECTOR = `:is(aside, .scaffold-layout__sidebar, .scaffold-layout__aside):not(${CHAT_BOX}, ${CHAT_BOX} *)`;
   const MARKER_SELECTOR = '[componentkey*="urn:li:sponsoredContentV2"]';
   const BODY_SELECTOR = '[data-testid="expandable-text-box"]';
   const OLD_LABEL_SELECTORS = [
@@ -195,6 +198,7 @@
     CARD_SELECTOR,
     MARKER_SELECTOR,
     BODY_SELECTOR,
+    PANEL_SELECTOR,
     isPost,
     scan,
   };

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>LinkedIn messaging fixture</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: sans-serif; }
+    .scaffold-layout__inner { max-width: 1128px; margin: 0 auto; }
+    .scaffold-layout__row { display: grid; grid-template-columns: minmax(0, 1fr) 300px; grid-template-areas: "main aside"; gap: 24px; }
+    .scaffold-layout__main { grid-area: main; }
+    .scaffold-layout__aside { grid-area: aside; }
+    .scaffold-layout__list-detail { display: flex; height: 600px; border: 1px solid #ccc; border-radius: 8px; }
+    .scaffold-layout__list { flex: 2; }
+    .scaffold-layout__detail { flex: 3; }
+    .card { border: 1px solid #ccc; border-radius: 8px; margin-bottom: 8px; background: #fff; }
+    .banner { height: 48px; background: #9ab; border-radius: 8px 8px 0 0; }
+    .pill { background: #fff; border-radius: 8px; }
+    #msg-overlay { position: fixed; right: 16px; bottom: 0; width: 280px; border: 1px solid #ccc; border-radius: 8px; background: #fff; }
+  </style>
+</head>
+<body>
+<header><nav><a href="/feed/" data-case="nav-home">Home</a></nav></header>
+<div id="messaging" class="scaffold-layout">
+  <div class="scaffold-layout__inner">
+    <div class="scaffold-layout__row scaffold-layout__content--list-detail-aside">
+      <main id="main" class="scaffold-layout__main">
+        <div class="scaffold-layout__list-detail">
+          <div class="scaffold-layout__list">
+            <ul>
+              <li data-case="conversation"><p>Sam Example</p><p>See you at ten</p></li>
+              <li data-case="sponsored-conversation"><p>Acme</p><span>Sponsored</span></li>
+            </ul>
+          </div>
+          <div class="scaffold-layout__detail">
+            <div data-case="message"><p>Promoted</p></div>
+            <div contenteditable="true" role="textbox" aria-label="Write a message" data-case="composer"></div>
+          </div>
+        </div>
+      </main>
+      <aside class="scaffold-layout__aside">
+        <div data-case="rail">
+          <section class="card" data-case="page-inboxes"><h2>Page inboxes</h2><a href="/company/1/admin/">Example Page</a></section>
+          <div class="card" data-case="follow-ad">
+            <div class="banner"><div class="pill"><span>Promoted</span> <button aria-label="Ad options">···</button></div></div>
+            <h3>Acme Management System</h3>
+            <p>Field records in one place</p>
+            <p>Stay informed on industry news and trends</p>
+            <button>Follow</button>
+          </div>
+          <section class="ad-banner-container" data-case="frame-ad"><iframe srcdoc="ad"></iframe></section>
+          <section class="card" data-case="house-frame-ad"><div><iframe width="300" height="250" srcdoc="&lt;a href='/jobs/'&gt;See who is hiring&lt;/a&gt;"></iframe></div></section>
+          <div class="card" data-case="house-link-ad"><a href="https://www.linkedin.com/jobs/?trk=li_FA_global_careers_jobs"><img alt="See who is hiring" width="300" height="250"></a></div>
+          <footer data-case="site-footer"><a href="https://about.linkedin.com">About</a></footer>
+        </div>
+      </aside>
+    </div>
+  </div>
+</div>
+<aside id="msg-overlay" class="msg-overlay-container" data-case="overlay">
+  <div class="card"><h2>Messaging</h2><p>Acme</p><span>Sponsored</span><p>A sponsored message in the chat list</p></div>
+</aside>
+</body>
+</html>

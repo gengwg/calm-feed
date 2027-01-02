@@ -17,10 +17,16 @@ What the extension looks for, and where each rule came from. "Live" means seen o
 | Premium upsell | In a side panel or the top bar: a link to `/premium` whose text starts with a verb such as "Try" and names Premium, or a button that says only that | PeaceBeStill; not seen live | `nav-upsell`, `left-upsell`, `button-upsell`, `message-preview` |
 | Campaign Manager upsell | Exact `Try Campaign Manager` | Live | `campaign-upsell` |
 | Puzzle promotion | Outside the feed and posts, a line such as `Zip is LinkedIn's daily logic puzzle`, up to the box holding its one button | Seen live on My Network; markup not inspected | `puzzle-promo` |
-| Side-panel ad | `iframe[title="Advertisement"]`, `iframe[componentkey$="_ad"]` or `[data-sponsored-tracking-url]` in a side panel | EasyList; one side ad hidden live | `side-ad` |
+| Side-panel ad | Any `iframe`, or `[data-sponsored-tracking-url]`, in a side panel | EasyList; one side ad hidden live | `side-ad`, `house-frame-ad` |
+| Side-panel ad frame | `.ad-banner-container` in a side panel | Pure LinkedIn; not seen live | `frame-ad` |
+| LinkedIn's own side-panel ad | Link with `trk=li_FA_` in a side panel | Link seen live on the messaging page; markup not inspected | `house-link-ad` |
+| Side-panel ad with only a label | Exact `Promoted` or `Sponsored`, dots aside, in a side panel, up to the largest small rounded box around it with nowhere to type | Seen live on the messaging page; markup not inspected | `follow-ad` |
 | Recommendation | List item inside a list item that is not a post, with a `Follow <name>` button. Only the first box with entries left is shown | Live | `rec-*`, `second-recommendations` |
 | Columns | Nearest ancestor of the feed that has an `aside` beside it | Live | layout tests |
 | Columns without a known feed list, such as profile pages | First `#workspace section`, then the same `aside` search as the feed | LinkedIn Tidy; works live on a profile page | profile tests, renamed list test |
+| Columns on the messaging page | `.scaffold-layout__main`, then the same `aside` search, right panel only | LinkedIn Wide Messaging; not confirmed live | messaging tests |
+| Page shown inside a frame | The script also runs in LinkedIn's own frames, and goes by the outer page's address | Several projects describe `iframe[data-testid="interop-iframe"]`; not confirmed live for messaging | messaging tests, "in a frame" |
+| Floating chat box, never a side panel | `#msg-overlay`, `.msg-overlay-container` | LinkedIn Wide Messaging, Feed Free | `overlay` |
 | Page width | Wrapper of the columns with a `max-width`, or alone and narrower than its parent | Live | layout tests |
 
 ## Credits
@@ -32,3 +38,6 @@ The selectors above come from, or were checked against, these projects. Parts of
 - [LinkedIn Tidy](https://github.com/kopenkinda/linkedin-tidy), MIT
 - [PeaceBeStill](https://github.com/nascosto/PeaceBeStill), MIT
 - [Better LinkedIn](https://github.com/fx-biocoder/better-linkedin), GPL-3.0
+- [LinkedIn Wide Messaging](https://github.com/greythx/linkedin-wide-messaging), MIT
+- [Feed Free](https://github.com/anishcreations/feed-free-ext), Apache-2.0
+- [Pure LinkedIn](https://github.com/squarezhong/pure-linkedin), no licence

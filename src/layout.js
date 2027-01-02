@@ -1,23 +1,36 @@
-// Finds the columns of LinkedIn's home feed and profile pages and lays them out
-// from our settings.
+// Finds the columns of LinkedIn's home feed, profile and messaging pages and lays
+// them out from our settings.
 // If the columns cannot be found, every mark is removed and LinkedIn's own
 // layout stands.
 (function () {
   'use strict';
 
   const GAP = 24;
-  const PANELS = 'aside, .scaffold-layout__sidebar, .scaffold-layout__aside';
+  const { FEED_SELECTOR, PANEL_SELECTOR } = window.CalmFeedDetector;
   // The feed's tabs have their own address (/feed/foryou/); a single post is /feed/update/<id>/.
   const HOME = /^\/(feed\/?([a-z-]+\/?)?)?$/;
   const MARKS = ['data-liad-row', 'data-liad-center', 'data-liad-panel', 'data-liad-off', 'data-liad-wide'];
 
   const PROFILE = /^\/in\/[^/]+\/?$/;
 
-  const isAdjustable = () => HOME.test(location.pathname) || PROFILE.test(location.pathname);
+  const MESSAGING = /^\/messaging(\/|$)/;
+
+  // LinkedIn shows some pages inside a frame that fills the window and keeps its
+  // own address there, so the address that counts is the outer one.
+  const inFrame = window !== window.top;
+  function pagePath() {
+    try {
+      return window.top.location.pathname;
+    } catch {
+      return ''; // LinkedIn embedded in another site.
+    }
+  }
+
+  const isAdjustable = () => (inFrame ? [MESSAGING] : [HOME, PROFILE, MESSAGING]).some((page) => page.test(pagePath()));
 
   function findContent() {
     // The page's main section comes last: it is there whatever the feed list is called.
-    return document.querySelector(window.CalmFeedDetector.FEED_SELECTOR)
+    return document.querySelector(FEED_SELECTOR)
       || document.querySelector('.scaffold-layout__main')
       || document.querySelector('#workspace section');
   }
@@ -27,10 +40,13 @@
     let center = findContent();
     for (; center && center.parentElement; center = center.parentElement) {
       const row = center.parentElement;
-      const panels = [...row.children].filter((el) => el !== center && el.matches(PANELS));
+      const panels = [...row.children].filter((el) => el !== center && el.matches(PANEL_SELECTOR));
       if (!panels.length) continue;
       const before = (el) => Boolean(el.compareDocumentPosition(center) & Node.DOCUMENT_POSITION_FOLLOWING);
-      return { row, center, left: panels.find(before) || null, right: panels.find((el) => !before(el)) || null };
+      const left = panels.find(before) || null;
+      // On the messaging page that would be the conversation list, which must not be hidden.
+      if (left && MESSAGING.test(pagePath())) return null;
+      return { row, center, left, right: panels.find((el) => !before(el)) || null };
     }
     return null;
   }
@@ -89,5 +105,5 @@
     return { left, right, offered, shown, gap: GAP };
   }
 
-  window.LiadLayout = { apply, clear, isAdjustable };
+  window.LiadLayout = { apply, clear, isAdjustable, inFrame };
 })();
