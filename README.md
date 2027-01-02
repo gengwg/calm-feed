@@ -2,7 +2,7 @@
 
 # Calm Feed
 
-Makes the LinkedIn home feed and profile pages adjustable, and hides promotions. It is a small browser extension, plus a Linux launcher that opens LinkedIn in its own window.
+Makes the LinkedIn home feed, profile and messaging pages adjustable, and hides promotions. It is a small browser extension, plus a Linux launcher that opens LinkedIn in its own window.
 
 Unofficial: not affiliated with or endorsed by LinkedIn.
 
@@ -71,7 +71,7 @@ It asks for `storage`, to remember your settings, and for access to `www.linkedi
 - LinkedIn changes its pages often. When it does, some ads may come back until the rules are updated. [RULES.md](RULES.md) lists every rule and where it came from.
 - A header line that starts like an ad label, such as an author headline "Promoted by Acme", hides that post.
 - Ads are hidden after they load, so this does not block tracking.
-- Layout changes apply to the home feed and profile pages, which share the same settings.
+- Layout changes apply to the home feed, profile and messaging pages, which share the same settings. On the messaging page only the right panel moves; the conversation list stays.
 
 ## Development
 

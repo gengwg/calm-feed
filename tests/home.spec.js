@@ -8,6 +8,7 @@ const ROOT = path.resolve(__dirname, '..');
 const HOME = fs.readFileSync(path.join(__dirname, 'fixtures/home.html'), 'utf8');
 const PROFILE = path.join(__dirname, 'fixtures/profile.html');
 const NETWORK = path.join(__dirname, 'fixtures/network.html');
+const MESSAGING = path.join(__dirname, 'fixtures/messaging.html');
 const SCREEN = 3240;
 const FULL = 3240;
 const HALF = 1620;
@@ -382,6 +383,75 @@ test.describe('profile pages', () => {
     await setting(page, 'layoutEnabled').uncheck();
     await expect(right(page)).toBeVisible();
     expect(await widthOf(main(page))).toBe(780);
+  });
+});
+
+test.describe('messaging', () => {
+  const openMessaging = async (context, width, change = (html) => html, thread = '') => {
+    const body = change(fs.readFileSync(MESSAGING, 'utf8'));
+    await context.route('https://www.linkedin.com/messaging/**', (route) => route.fulfill({ contentType: 'text/html', body }));
+    return open(context, width, `https://www.linkedin.com/messaging/${thread}`);
+  };
+  const main = (page) => page.locator('#main');
+  const rail = (page) => page.locator('.scaffold-layout__aside');
+  const KEPT = ['page-inboxes', 'site-footer', 'conversation', 'sponsored-conversation', 'message', 'composer', 'overlay'];
+
+  test('half width: the conversations fill the window and the tab brings the side panel back', async ({ context }) => {
+    const page = await openMessaging(context, HALF, undefined, 'thread/2-abc/');
+    await expect(rail(page)).toBeHidden();
+    expect(await widthOf(main(page))).toBeGreaterThan(1500);
+    await expect(page.getByRole('button', { name: 'Show left panel' })).toHaveCount(0);
+    await expect(el(page, 'overlay')).toBeVisible();
+    await page.getByRole('button', { name: 'Show right panel' }).click();
+    await expect(rail(page)).toBeVisible();
+    await expect(el(page, 'follow-ad')).toBeHidden();
+  });
+
+  test('full width: side ads go, and everything else on the page stays', async ({ context }) => {
+    const page = await openMessaging(context, FULL);
+    for (const name of ['follow-ad', 'frame-ad']) await expect(el(page, name), name).toBeHidden();
+    for (const name of KEPT) await expect(el(page, name), name).toBeVisible();
+    await openSettings(page);
+    await setting(page, 'hideSideAds').uncheck();
+    for (const name of ['follow-ad', 'frame-ad']) await expect(el(page, name), name).toBeVisible();
+  });
+
+  for (const [name, label] of [
+    ['an icon inside the label', '<span>Promoted <svg width="16" height="16"></svg></span>'],
+    ['dots in the same text', '<span>Promoted ···</span>'],
+    ['a button as the label', '<button aria-label="Ad options">Promoted<svg width="16" height="16"></svg></button>'],
+    ['a heading as the label', '<h2><span aria-hidden="true">Promoted</span></h2>'],
+  ]) {
+    test(`a side ad is found with ${name}`, async ({ context }) => {
+      const page = await openMessaging(context, FULL, (html) => html
+        .replace('<span>Promoted</span> <button aria-label="Ad options">···</button>', label));
+      await expect(el(page, 'follow-ad')).toBeHidden();
+      for (const kept of KEPT) await expect(el(page, kept), kept).toBeVisible();
+    });
+  }
+
+  test('a shortcut key typed into a message does not move the panel', async ({ context }) => {
+    const page = await openMessaging(context, FULL);
+    await expect(el(page, 'follow-ad')).toBeHidden();
+    await el(page, 'composer').click();
+    await page.keyboard.press('Alt+BracketRight');
+    await expect(rail(page)).toBeVisible();
+  });
+
+  test('without a side panel, the chat box is not taken for one', async ({ context }) => {
+    const page = await openMessaging(context, HALF, (html) => html.replace(/<aside class="scaffold-layout__aside">[\s\S]*?<\/aside>/, ''));
+    await page.getByRole('button', { name: 'Feed settings' }).waitFor();
+    await expect(el(page, 'overlay')).toBeVisible();
+    await expect(page.locator('[data-liad-row]')).toHaveCount(0);
+  });
+
+  test('if the conversation list is itself a side panel, LinkedIn\'s layout stays and the list is kept', async ({ context }) => {
+    const page = await openMessaging(context, HALF, (html) => html
+      .replace('<main id="main" class="scaffold-layout__main">', '<aside class="card" data-case="list-panel"><p>Acme</p><span>Sponsored</span><p>A conversation with a sponsor</p><input aria-label="Search messages"></aside>$&'));
+    await page.getByRole('button', { name: 'Feed settings' }).waitFor();
+    await expect(el(page, 'follow-ad')).toBeHidden();
+    await expect(el(page, 'list-panel')).toBeVisible();
+    await expect(page.locator('[data-liad-row]')).toHaveCount(0);
   });
 });
 
